@@ -91,6 +91,15 @@ export default function CustomizeFlow() {
   const update = (fields: Partial<MapFormData>) =>
     setData((d: MapFormData) => ({ ...d, ...fields }));
 
+  const resetFlow = () => {
+    setData(INITIAL);
+    setStep(0);
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(STEP_KEY);
+    } catch {}
+  };
+
   return (
     <div style={{
       minHeight: "100vh",
@@ -156,6 +165,7 @@ export default function CustomizeFlow() {
             data={data}
             update={update}
             onBack={() => setStep(1)}
+            onReset={resetFlow}
           />
         )}
       </div>

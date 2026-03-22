@@ -8,6 +8,7 @@ type Props = {
   data: MapFormData;
   update: (fields: Partial<MapFormData>) => void;
   onBack: () => void;
+  onReset: () => void;
 };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -33,7 +34,7 @@ const labelStyle: React.CSSProperties = {
   textTransform: "uppercase", marginBottom: "12px",
 };
 
-export default function Step3({ data, update, onBack }: Props) {
+export default function Step3({ data, update, onBack, onReset }: Props) {
   const plan         = (data.mapType as string) || "both";
   const selectedPlan = PLAN_DETAILS[plan] || PLAN_DETAILS["both"];
 
@@ -233,6 +234,16 @@ export default function Step3({ data, update, onBack }: Props) {
         }}>
           Links also sent to your email · Never expire
         </div>
+
+        {/* Start fresh */}
+        <button onClick={onReset} style={{
+          background: "none", border: "1px solid rgba(200,169,110,0.3)",
+          borderRadius: "10px", padding: "14px 28px",
+          color: "#C8A96E", fontSize: "15px", fontWeight: 600,
+          cursor: "pointer", transition: "all 0.2s", marginTop: "8px",
+        }}>
+          ✨ Create another star map
+        </button>
       </motion.div>
     );
   }
