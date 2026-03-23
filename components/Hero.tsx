@@ -38,7 +38,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section style={{
+    <section className="hero-section" style={{
       position: "relative",
       minHeight: "100vh",
       display: "flex",
@@ -105,7 +105,7 @@ export default function Hero() {
             The universe, the night
           </span>
           {/* 2-line height — fits any text regardless of length or screen size */}
-          <span style={{
+          <span className="hero-rotating-text" style={{
             display: "block",
             fontSize: "clamp(36px, 6vw, 72px)",
             minHeight: "180px",
@@ -171,6 +171,16 @@ export default function Hero() {
         </motion.div>
       </motion.div>
 
+      <style>{`
+        @media (max-width: 640px) {
+          .hero-rotating-text {
+            min-height: 120px !important;
+          }
+          .hero-section {
+            padding-top: 24px !important;
+          }
+        }
+      `}</style>
 
     </section>
   );
