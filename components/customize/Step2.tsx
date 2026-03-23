@@ -78,7 +78,7 @@ const HANDPICKED: Record<string, string[]> = {
   Wedding:     ["When Two Skies Became One", "The Night Forever Began", "Married Under These Stars", "The Universe Said Yes"],
   "First Date":["The Night That Changed Everything", "When the Stars Aligned", "The Sky the Night We Met", "An Accidental Universe"],
   "Baby Birth":["A New Star in Our Universe", "The Night Our World Changed", "Welcome to the Stars", "The Sky You Were Born Under"],
-  Custom:      ["The Night That Mattered", "A Sky Worth Remembering", "The Universe When A New Dream Went Live", "The Universe Remembers"],
+  Custom:      ["The Night That Mattered", "A Sky Worth Remembering", "Under These Stars", "The Universe Remembers"],
 };
 
 const labelStyle: React.CSSProperties = {
@@ -468,6 +468,44 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
   const [error, setError]                       = useState("");
   const titles = HANDPICKED[data.occasion] || HANDPICKED["Custom"];
 
+  // ── Reset Step 2 — clears all customization, keeps Step 1 data ──
+  const resetStep2 = () => {
+    // Clear all per-map suffixed keys from data
+    const keysToReset: Record<string, any> = {
+      mapType: "both",
+      theme: "Dark Navy",
+      titleOption: "AI",
+      customTitle: "",
+      wishingText: "",
+    };
+
+    // Clear all suffixed per-map keys
+    const suffixes = ["zenith", "fullsky", "z", "f"];
+    const perMapKeys = [
+      "theme", "titleOption", "customTitle", "wishingText",
+      "titleFont", "occasionFont", "titleColor", "occasionColor",
+      "bgColor", "constColor", "starDensity", "showConstellations",
+      "showConstellationLabels", "starSize", "planetSize", "sunSize",
+      "moonSize", "showStarLabels", "showPlanetNames", "showSunLabel",
+      "showMoonLabel", "showHorizonLabels", "showRisingLabels", "locationFormat",
+    ];
+    for (const s of suffixes) {
+      for (const k of perMapKeys) {
+        keysToReset[`${k}_${s}`] = undefined;
+      }
+    }
+
+    update(keysToReset);
+
+    // Clear preview state
+    setGenerated(false);
+    setPreviewImages({});
+    setGeneratedTitles({});
+    setGeneratedWishing({});
+    setError("");
+    setMapTab("zenith");
+  };
+
   const canProceed =
     data.mapType !== null && data.theme !== "" &&
     (data.titleOption === "AI" ||
@@ -854,6 +892,18 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
             onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)"; e.currentTarget.style.color = "white"; }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.12)"; e.currentTarget.style.color = "rgba(255,255,255,0.6)"; }}
           >← Back</button>
+          {generated && (
+            <button onClick={resetStep2}
+              style={{
+                flex: "0 0 auto", padding: "16px 18px",
+                background: "transparent", border: "1px solid rgba(248,113,113,0.25)",
+                borderRadius: "12px", color: "rgba(248,113,113,0.7)", fontSize: "14px",
+                cursor: "pointer", transition: "all 0.2s",
+              }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(248,113,113,0.5)"; e.currentTarget.style.color = "#F87171"; }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(248,113,113,0.25)"; e.currentTarget.style.color = "rgba(248,113,113,0.7)"; }}
+            >Reset</button>
+          )}
           <motion.button
             onClick={() => canProceed && handleGenerate()}
             disabled={!canProceed || generating}
