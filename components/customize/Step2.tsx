@@ -967,7 +967,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
                 Your poster preview
               </p>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+              <div className="preview-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                 {/* Poster 1 — always shown */}
                 <div style={{
                   position: "relative", borderRadius: "12px", overflow: "hidden",
@@ -1120,6 +1120,14 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
         </AnimatePresence>
 
       </div>
+
+      <style>{`
+        @media (max-width: 640px) {
+          .preview-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
     </motion.div>
   );
 }
