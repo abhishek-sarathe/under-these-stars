@@ -146,7 +146,7 @@ export default function PrivacyPage() {
             ["Razorpay", "Payment processing. They receive your payment details — we do not."],
             ["Supabase (AWS)", "Encrypted database and file storage. Your data is stored here until deletion."],
             ["Resend", "Email delivery. They receive your email address to send your download link."],
-            ["Groq", "AI title generation. Only your occasion category, name, city and date are sent — no payment or contact information."],
+            ["Groq", "AI title generation. Only your occasion category, name and city are sent — no payment or contact information."],
             ["Railway", "API server hosting. Processes your request but does not store data independently."],
             ["Vercel", "Frontend hosting. Does not access your personal data."],
           ].map(([name, desc]) => (
