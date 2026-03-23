@@ -13,10 +13,10 @@ type Props = {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-const PLAN_DETAILS: Record<string, { label: string; price: number; description: string }> = {
-  zenith:  { label: "Your Sky",     price: 99,  description: "Your local sky at that exact moment" },
-  fullsky: { label: "All Stars",    price: 99,  description: "The complete celestial sphere" },
-  both:    { label: "Both Posters", price: 149, description: "Both styles — decide which to print after" },
+const PLAN_DETAILS: Record<string, { label: string; mrp: number; price: number; discount: string; description: string }> = {
+  zenith:  { label: "Your Sky",     mrp: 299, price: 99,  discount: "67% off", description: "Your local sky at that exact moment" },
+  fullsky: { label: "All Stars",    mrp: 299, price: 99,  discount: "67% off", description: "The complete celestial sphere" },
+  both:    { label: "Both Posters", mrp: 499, price: 149, discount: "70% off", description: "Both styles — decide which to print after" },
 };
 
 const inputStyle: React.CSSProperties = {
@@ -46,6 +46,19 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
   const [confirmed, setConfirmed] = useState(false);
   const [polling, setPolling]   = useState(false);
   const [downloadUrls, setDownloadUrls] = useState<Record<string, string>>({});
+
+  // Coupon state
+  const [couponCode, setCouponCode]         = useState("");
+  const [couponApplied, setCouponApplied]   = useState(false);
+  const [couponDiscount, setCouponDiscount] = useState(0); // in paisa
+  const [couponMessage, setCouponMessage]   = useState("");
+  const [couponLoading, setCouponLoading]   = useState(false);
+  const [couponError, setCouponError]       = useState("");
+
+  // Final price after coupon (in rupees for display)
+  const finalPrice = couponApplied
+    ? Math.max(0, selectedPlan.price - Math.round(couponDiscount / 100))
+    : selectedPlan.price;
 
   // Detect Razorpay return redirect
   useEffect(() => {
@@ -83,6 +96,47 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
     }
     setPolling(false);
     setError("Payment confirmed but poster is taking longer than usual. Check your email — we'll send the link when ready.");
+  };
+
+  // ── Coupon validation ──────────────────────────────────────
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) return;
+    setCouponLoading(true);
+    setCouponError("");
+    setCouponMessage("");
+
+    try {
+      const resp = await fetch(`${API_URL}/api/v1/coupons/validate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponCode.trim(), plan }),
+      });
+      const result = await resp.json();
+
+      if (result.valid) {
+        setCouponApplied(true);
+        setCouponDiscount(result.discount_amount);
+        setCouponMessage(result.message);
+        setCouponError("");
+      } else {
+        setCouponApplied(false);
+        setCouponDiscount(0);
+        setCouponError(result.message || "Invalid coupon code.");
+        setCouponMessage("");
+      }
+    } catch {
+      setCouponError("Could not validate coupon. Try again.");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setCouponApplied(false);
+    setCouponDiscount(0);
+    setCouponCode("");
+    setCouponMessage("");
+    setCouponError("");
   };
 
   const handlePay = async () => {
@@ -153,6 +207,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
           time     : timeStr,
           name     : data.name,
           session_id: "",
+          coupon_code: couponApplied ? couponCode.trim().toUpperCase() : null,
           ...perMapFields,
         }),
       });
@@ -240,7 +295,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
           background: "none", border: "1px solid rgba(200,169,110,0.3)",
           borderRadius: "10px", padding: "14px 28px",
           color: "#C8A96E", fontSize: "15px", fontWeight: 600,
-          cursor: "pointer", transition: "all 0.2s", marginTop: "8px",
+          cursor: "pointer", transition: "all 0.2s", marginTop: "24px",
         }}>
           ✨ Create another star map
         </button>
@@ -294,29 +349,116 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
 
       <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
 
-        {/* Plan summary */}
+        {/* Plan summary with strikethrough MRP */}
         <div style={{
-          display: "flex", alignItems: "center", justifyContent: "space-between",
-          padding: "16px 18px", borderRadius: "12px",
+          padding: "18px 20px", borderRadius: "12px",
           background: "rgba(200,169,110,0.06)", border: "1px solid rgba(200,169,110,0.25)",
         }}>
-          <div>
-            <p style={{ fontSize: "15px", fontWeight: 600, color: "#C8A96E", margin: "0 0 3px" }}>
-              {selectedPlan.label}
-            </p>
-            <p style={{ fontSize: "13px", color: "rgba(138,175,212,0.55)", margin: 0 }}>
-              {selectedPlan.description}
-            </p>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div>
+              <p style={{ fontSize: "15px", fontWeight: 600, color: "#C8A96E", margin: "0 0 3px" }}>
+                {selectedPlan.label}
+              </p>
+              <p style={{ fontSize: "13px", color: "rgba(138,175,212,0.55)", margin: 0 }}>
+                {selectedPlan.description}
+              </p>
+            </div>
+            <div style={{ textAlign: "right", flexShrink: 0, marginLeft: "16px" }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: "6px", justifyContent: "flex-end" }}>
+                <span style={{
+                  fontSize: "14px", color: "rgba(138,175,212,0.3)",
+                  textDecoration: "line-through",
+                }}>₹{selectedPlan.mrp}</span>
+                <span style={{ fontSize: "26px", fontWeight: 700, color: "white", lineHeight: 1 }}>
+                  ₹{finalPrice}
+                </span>
+              </div>
+              <button onClick={onBack} style={{
+                background: "none", border: "none", cursor: "pointer",
+                fontSize: "11px", color: "rgba(138,175,212,0.4)", padding: 0, marginTop: "4px",
+              }}>change</button>
+            </div>
           </div>
-          <div style={{ textAlign: "right", flexShrink: 0, marginLeft: "16px" }}>
-            <p style={{ fontSize: "26px", fontWeight: 700, color: "white", margin: 0, lineHeight: 1 }}>
-              ₹{selectedPlan.price}
-            </p>
-            <button onClick={onBack} style={{
-              background: "none", border: "none", cursor: "pointer",
-              fontSize: "11px", color: "rgba(138,175,212,0.4)", padding: 0, marginTop: "4px",
-            }}>change</button>
+
+          {/* Discount badge */}
+          <div style={{ marginTop: "10px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            <span style={{
+              display: "inline-block", padding: "3px 8px", borderRadius: "5px",
+              background: "rgba(76,175,80,0.12)", border: "1px solid rgba(76,175,80,0.25)",
+              fontSize: "11px", fontWeight: 700, color: "#66BB6A",
+            }}>
+              {selectedPlan.discount} — introductory
+            </span>
+            {couponApplied && (
+              <span style={{
+                display: "inline-block", padding: "3px 8px", borderRadius: "5px",
+                background: "rgba(76,175,80,0.12)", border: "1px solid rgba(76,175,80,0.25)",
+                fontSize: "11px", fontWeight: 700, color: "#66BB6A",
+              }}>
+                + coupon applied
+              </span>
+            )}
           </div>
+        </div>
+
+        {/* Coupon code */}
+        <div>
+          <label style={labelStyle}>
+            Have a coupon?
+            <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0,
+              marginLeft: "8px", fontSize: "11px", color: "rgba(138,175,212,0.35)" }}>
+              optional
+            </span>
+          </label>
+          {!couponApplied ? (
+            <div style={{ display: "flex", gap: "10px" }}>
+              <input
+                style={{ ...inputStyle, flex: 1, textTransform: "uppercase" }}
+                placeholder="Enter code"
+                value={couponCode}
+                onChange={e => { setCouponCode(e.target.value); setCouponError(""); }}
+                onFocus={e => (e.target.style.borderColor = "rgba(200,169,110,0.6)")}
+                onBlur={e  => (e.target.style.borderColor = "rgba(255,255,255,0.1)")}
+                onKeyDown={e => e.key === "Enter" && handleApplyCoupon()}
+              />
+              <button
+                onClick={handleApplyCoupon}
+                disabled={couponLoading || !couponCode.trim()}
+                style={{
+                  padding: "13px 20px", borderRadius: "10px", border: "none",
+                  background: couponCode.trim() ? "rgba(200,169,110,0.15)" : "rgba(255,255,255,0.05)",
+                  color: couponCode.trim() ? "#C8A96E" : "rgba(255,255,255,0.25)",
+                  fontSize: "14px", fontWeight: 600, cursor: couponCode.trim() ? "pointer" : "not-allowed",
+                  whiteSpace: "nowrap", transition: "all 0.2s",
+                  outline: couponCode.trim() ? "1px solid rgba(200,169,110,0.3)" : "none",
+                }}
+              >
+                {couponLoading ? "..." : "Apply"}
+              </button>
+            </div>
+          ) : (
+            <div style={{
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              padding: "12px 16px", borderRadius: "10px",
+              background: "rgba(76,175,80,0.08)", border: "1px solid rgba(76,175,80,0.2)",
+            }}>
+              <div>
+                <span style={{ fontSize: "14px", fontWeight: 600, color: "#66BB6A" }}>
+                  {couponCode.toUpperCase()}
+                </span>
+                <span style={{ fontSize: "13px", color: "rgba(138,175,212,0.6)", marginLeft: "10px" }}>
+                  {couponMessage}
+                </span>
+              </div>
+              <button onClick={handleRemoveCoupon} style={{
+                background: "none", border: "none", cursor: "pointer",
+                fontSize: "12px", color: "rgba(248,113,113,0.7)", padding: "4px 8px",
+              }}>Remove</button>
+            </div>
+          )}
+          {couponError && (
+            <p style={{ fontSize: "12px", color: "#F87171", margin: "6px 0 0" }}>{couponError}</p>
+          )}
         </div>
 
         {/* Email */}
@@ -363,7 +505,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
             cursor: loading ? "not-allowed" : "pointer", transition: "all 0.3s",
             boxShadow: loading ? "none" : "0 0 32px rgba(200,169,110,0.25)",
           }}>
-          {loading ? "Creating your order..." : `Pay ₹${selectedPlan.price} & Download`}
+          {loading ? "Creating your order..." : `Pay ₹${finalPrice} & Download`}
         </motion.button>
 
         {/* Trust strip */}

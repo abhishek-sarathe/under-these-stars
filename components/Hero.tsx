@@ -157,7 +157,7 @@ export default function Hero() {
         <p style={{
           fontSize: "13px", color: "rgba(138,175,212,0.45)", letterSpacing: "0.3px",
         }}>
-          Starting at ₹99 &nbsp;·&nbsp; PNG + PDF &nbsp;·&nbsp; Print-ready A4
+          <span style={{ textDecoration: "line-through", opacity: 0.5 }}>₹299</span> ₹99 &nbsp;·&nbsp; PNG + PDF &nbsp;·&nbsp; Print-ready A4
         </p>
 
         <motion.div
