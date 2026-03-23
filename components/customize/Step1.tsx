@@ -259,7 +259,12 @@ export default function Step1({ data, update, onNext }: Props) {
 
         {/* Time */}
         <div>
-          <label style={labelStyle}>Time</label>
+          <label style={labelStyle}>
+            Time
+            <span style={{ fontWeight: 400, letterSpacing: 0, textTransform: "none", marginLeft: "8px", color: "rgba(138,175,212,0.35)", fontSize: "11px" }}>
+              don&apos;t know? the stars won&apos;t judge — pick midnight
+            </span>
+          </label>
           <div style={{ display: "flex", gap: "10px" }}>
             {/* Hour */}
             <select
@@ -277,7 +282,7 @@ export default function Step1({ data, update, onNext }: Props) {
               value={data.minute}
               onChange={e => update({ minute: Number(e.target.value) })}
             >
-              {Array.from({ length: 12 }, (_, i) => i * 5).map(m => (
+              {Array.from({ length: 60 }, (_, i) => i).map(m => (
                 <option key={m} value={m} style={{ background: "#1B2D4F" }}>
                   {m.toString().padStart(2, "0")}
                 </option>

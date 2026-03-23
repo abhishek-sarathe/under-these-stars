@@ -43,6 +43,9 @@ export default function Footer() {
         <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.25)" }}>
           © {new Date().getFullYear()} Under These Stars. All rights reserved.
         </p>
+        <p style={{ fontSize: "11px", color: "rgba(138,175,212,0.12)", marginTop: "-16px" }}>
+          Made on Earth. Data from space.
+        </p>
       </div>
     </footer>
   );

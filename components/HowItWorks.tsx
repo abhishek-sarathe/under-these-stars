@@ -9,24 +9,28 @@ const steps = [
     icon: "📅",
     title: "Enter your moment",
     description: "Any date from 1900 to today. Any city on Earth. Any time — day or night.",
+    aside: "Yes, we asked 4,995 stars where they were. They all remembered.",
   },
   {
     number: "02",
     icon: "🔭",
     title: "We map the sky",
     description: "4,995 real stars. 57 constellations. Exact positions from the Hipparcos catalog.",
+    aside: "No, we didn't paint this by hand. Though that would've been impressive.",
   },
   {
     number: "03",
     icon: "🎨",
     title: "Make it yours",
     description: "Pick your color theme, write your dedication, choose your title.",
+    aside: "Or let our AI write something poetic. It's been reading Shakespeare.",
   },
   {
     number: "04",
     icon: "🖼️",
     title: "Print and frame",
     description: "Download a 300 DPI PNG and PDF. Ready for any print shop or home printer.",
+    aside: "Your wall is about to get a serious upgrade.",
   },
 ];
 
@@ -60,7 +64,7 @@ export default function HowItWorks() {
             fontSize: "16px", color: "rgba(138,175,212,0.65)",
             maxWidth: "440px", margin: "0 auto", lineHeight: 1.7,
           }}>
-            Four steps. Takes about two minutes.
+            Four steps. Takes about two minutes. No telescope required.
           </p>
         </motion.div>
 
@@ -106,6 +110,14 @@ export default function HowItWorks() {
               <p style={{ fontSize: "14px", color: "rgba(138,175,212,0.65)", lineHeight: 1.65 }}>
                 {step.description}
               </p>
+              {step.aside && (
+                <p style={{
+                  fontSize: "12px", color: "rgba(200,169,110,0.4)",
+                  marginTop: "10px", lineHeight: 1.5, fontStyle: "italic",
+                }}>
+                  {step.aside}
+                </p>
+              )}
             </motion.div>
           ))}
         </div>
