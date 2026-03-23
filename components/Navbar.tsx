@@ -66,18 +66,14 @@ export default function Navbar() {
           display: "flex", alignItems: "center",
           gap: "clamp(10px, 2vw, 28px)", flexShrink: 0,
         }}>
-          <Link href="/#how-it-works"
-            style={{ fontSize: "14px", color: "rgba(138,175,212,0.8)",
-              textDecoration: "none", whiteSpace: "nowrap" }}
-          >How it works</Link>
           <Link href="/about"
             style={{ fontSize: "14px", color: "rgba(138,175,212,0.8)",
               textDecoration: "none", whiteSpace: "nowrap" }}
           >About Star Maps</Link>
-          <Link href="/#pricing"
+          <Link href="/#how-it-works"
             style={{ fontSize: "14px", color: "rgba(138,175,212,0.8)",
               textDecoration: "none", whiteSpace: "nowrap" }}
-          >Pricing</Link>
+          >How it works</Link>
           <Link href="/customize" style={{
             fontSize: "14px", fontWeight: 600,
             padding: "9px 16px",
@@ -147,9 +143,9 @@ export default function Navbar() {
             }}
           >
             {[
-              { label: "How it works", href: "/#how-it-works" },
               { label: "About Star Maps", href: "/about" },
-              { label: "Pricing", href: "/#pricing" },
+              { label: "How it works", href: "/#how-it-works" },
+              { label: "Privacy Policy", href: "/privacy" },
             ].map((item, i) => (
               <Link
                 key={item.href}
