@@ -49,6 +49,16 @@ const THEMES = [
   { id: "Burgundy",       bg: "#1A0008", stars: "#FFE8EE",  lines: "#C2185B" },
 ];
 
+// Theme default colors for Tier 2 color pickers — mirrors src/config.py THEMES
+const THEME_COLORS: Record<string, { title: string; occasion: string; constellation: string; bg: string }> = {
+  "Dark Navy":      { title: "#C8A96E", occasion: "#F4A460", constellation: "#C8C3C0", bg: "#0B1426" },
+  "Midnight Black": { title: "#AAAAAA", occasion: "#888888", constellation: "#CC8866", bg: "#000000" },
+  "Sepia":          { title: "#D4956A", occasion: "#C17A3A", constellation: "#D4956A", bg: "#2C1810" },
+  "Vintage":        { title: "#FFD700", occasion: "#DAA520", constellation: "#B8860B", bg: "#1A1A2E" },
+  "Light":          { title: "#2C1810", occasion: "#5C3317", constellation: "#8B6914", bg: "#F5F0E8" },
+  "Burgundy":       { title: "#F48FB1", occasion: "#F8BBD0", constellation: "#C2185B", bg: "#1A0008" },
+};
+
 const TITLE_FONTS = [
   { id: "Playfair Display", label: "Playfair" },
   { id: "Cinzel",           label: "Cinzel" },
@@ -217,7 +227,14 @@ function Tier1Panel({ suffix, data, update, titles, occasion }: {
         <label style={labelStyle}>Color theme</label>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
           {THEMES.map(t => (
-            <button key={t.id} onClick={() => update({ [themeKey]: t.id } as any)}
+            <button key={t.id} onClick={() => update({
+              [themeKey]: t.id,
+              // Clear custom colors so new theme defaults take effect
+              [`titleColor_${suffix}`]: undefined,
+              [`occasionColor_${suffix}`]: undefined,
+              [`constColor_${suffix}`]: undefined,
+              [`bgColor_${suffix}`]: undefined,
+            } as any)}
               style={{
                 padding: "14px 10px", borderRadius: "12px", cursor: "pointer",
                 background: t.bg, position: "relative",
@@ -337,6 +354,11 @@ function CustomizationPanel({
   update: (f: Partial<MapFormData>) => void;
   showFullSkyOptions: boolean;
 }) {
+  // Get current theme for this map to show correct default colors
+  const themeKey = `theme_${suffix}` as any;
+  const currentTheme = (data as any)[themeKey] || data.theme || "Dark Navy";
+  const tc = THEME_COLORS[currentTheme] || THEME_COLORS["Dark Navy"];
+
   const bgKey          = `bgColor_${suffix}`         as any;
   const titleColorKey  = `titleColor_${suffix}`       as any;
   const occasionColorKey = `occasionColor_${suffix}`  as any;
@@ -385,10 +407,10 @@ function CustomizationPanel({
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          <ColorPicker label="Background color" value={(data as any)[bgKey] || "#1B2D4F"} onChange={v => update({ [bgKey]: v } as any)} />
-          <ColorPicker label="Title color" value={(data as any)[titleColorKey] || "#C8A96E"} onChange={v => update({ [titleColorKey]: v } as any)} />
-          <ColorPicker label="Dedication color" value={(data as any)[occasionColorKey] || "#F4A460"} onChange={v => update({ [occasionColorKey]: v } as any)} />
-          <ColorPicker label="Constellation line color" value={(data as any)[constColorKey] || "#8AAFD4"} onChange={v => update({ [constColorKey]: v } as any)} />
+          <ColorPicker label="Background color" value={(data as any)[bgKey] || tc.bg} onChange={v => update({ [bgKey]: v } as any)} />
+          <ColorPicker label="Title color" value={(data as any)[titleColorKey] || tc.title} onChange={v => update({ [titleColorKey]: v } as any)} />
+          <ColorPicker label="Dedication color" value={(data as any)[occasionColorKey] || tc.occasion} onChange={v => update({ [occasionColorKey]: v } as any)} />
+          <ColorPicker label="Constellation line color" value={(data as any)[constColorKey] || tc.constellation} onChange={v => update({ [constColorKey]: v } as any)} />
         </div>
 
         <SliderField label="Star density" value={(data as any)[starDensityKey] ?? (suffix === "fullsky" ? 30 : 50)}
