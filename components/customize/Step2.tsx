@@ -78,7 +78,7 @@ const HANDPICKED: Record<string, string[]> = {
   Wedding:     ["When Two Skies Became One", "The Night Forever Began", "Married Under These Stars", "The Universe Said Yes"],
   "First Date":["The Night That Changed Everything", "When the Stars Aligned", "The Sky the Night We Met", "An Accidental Universe"],
   "Baby Birth":["A New Star in Our Universe", "The Night Our World Changed", "Welcome to the Stars", "The Sky You Were Born Under"],
-  Custom:      ["The Night That Mattered", "A Sky Worth Remembering", "Under These Stars", "The Universe Remembers"],
+  Custom:      ["The Night That Mattered", "A Sky Worth Remembering", "The Universe When A New Dream Went Live", "The Universe Remembers"],
 };
 
 const labelStyle: React.CSSProperties = {
@@ -643,7 +643,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
           [`theme_${s}`]               : get("theme")       || "Dark Navy",
           [`title_option_${s}`]        : "AI",
           [`custom_title_${s}`]        : "",
-          [`wishing_text_${s}`]        : "",
+          [`wishing_text_${s}`]        : get("wishingText") || "",
           [`title_font_${s}`]          : get("titleFont"),
           [`occasion_font_${s}`]       : get("occasionFont"),
           [`title_color_${s}`]         : get("titleColor"),
@@ -682,11 +682,22 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
       if (wishing) setGeneratedWishing(prev => ({ ...prev, [mt]: wishing }));
 
       // Store new title in form state for full-res
+      // Only overwrite dedication if user hasn't written a custom one
+      const userWishing = get("wishingText") || "";
       if (data.mapType === "both") {
-        update({ [`customTitle_${mt}`]: title, [`titleOption_${mt}`]: "custom",
-                 [`wishingText_${mt}`]: wishing } as any);
+        const updates: Record<string, any> = {
+          [`customTitle_${mt}`]: title,
+          [`titleOption_${mt}`]: "custom",
+        };
+        if (!userWishing) updates[`wishingText_${mt}`] = wishing;
+        update(updates as any);
       } else {
-        update({ customTitle: title, titleOption: "custom", wishingText: wishing });
+        const updates: Record<string, any> = {
+          customTitle: title,
+          titleOption: "custom",
+        };
+        if (!userWishing) updates.wishingText = wishing;
+        update(updates);
       }
 
     } catch (e: any) {
