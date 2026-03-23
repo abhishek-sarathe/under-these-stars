@@ -391,7 +391,7 @@ function CustomizationPanel({
           <ColorPicker label="Constellation line color" value={(data as any)[constColorKey] || "#8AAFD4"} onChange={v => update({ [constColorKey]: v } as any)} />
         </div>
 
-        <SliderField label="Star density" value={(data as any)[starDensityKey] ?? 50}
+        <SliderField label="Star density" value={(data as any)[starDensityKey] ?? (suffix === "fullsky" ? 30 : 50)}
           min={0} max={100} step={5} onChange={v => update({ [starDensityKey]: v } as any)} formatLabel={v => v + "%"} />
 
         <Toggle label="Constellation lines" value={(data as any)[showConstKey] ?? true} onChange={v => update({ [showConstKey]: v } as any)} />
@@ -517,7 +517,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
           [`occasion_color_${s}`] : get("occasionColor", mt),
           [`bg_color_${s}`]       : get("bgColor", mt),
           [`const_color_${s}`]    : get("constColor", mt),
-          [`star_density_${s}`]   : get("starDensity", mt) ?? 50,
+          [`star_density_${s}`]   : get("starDensity", mt) ?? (mt === "fullsky" ? 30 : 50),
           [`show_constellations_${s}`]       : get("showConstellations", mt) ?? true,
           [`show_constellation_labels_${s}`] : get("showConstellationLabels", mt) ?? true,
           [`star_size_${s}`]          : get("starSize", mt)         ?? 50,
@@ -650,7 +650,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
           [`occasion_color_${s}`]      : get("occasionColor"),
           [`bg_color_${s}`]            : get("bgColor"),
           [`const_color_${s}`]         : get("constColor"),
-          [`star_density_${s}`]        : get("starDensity")        ?? 50,
+          [`star_density_${s}`]        : get("starDensity")        ?? (mt === "fullsky" ? 30 : 50),
           [`show_constellations_${s}`]       : get("showConstellations")      ?? true,
           [`show_constellation_labels_${s}`] : get("showConstellationLabels") ?? true,
           [`star_size_${s}`]           : get("starSize")           ?? 50,

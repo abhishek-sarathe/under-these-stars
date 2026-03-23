@@ -116,7 +116,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
           [`occasion_color_${s}`]      : get("occasionColor", mt),
           [`bg_color_${s}`]            : get("bgColor", mt),
           [`const_color_${s}`]         : get("constColor", mt),
-          [`star_density_${s}`]        : get("starDensity", mt) ?? 50,
+          [`star_density_${s}`]        : get("starDensity", mt) ?? (mt === "fullsky" ? 30 : 50),
           [`show_constellations_${s}`]        : get("showConstellations", mt)      ?? true,
           [`show_constellation_labels_${s}`]  : get("showConstellationLabels", mt) ?? true,
           [`star_size_${s}`]           : get("starSize", mt)          ?? 50,
