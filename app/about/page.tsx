@@ -174,17 +174,40 @@ export default function AboutPage() {
           </div>
 
           <style>{`
-            @media (max-width: 600px) {
-              .about-callout {
-                position: relative !important;
-                top: auto !important; left: auto !important;
-                right: auto !important; bottom: auto !important;
-                max-width: 100% !important;
-                margin-top: 10px;
-              }
+            @media (max-width: 640px) {
+              .about-callout { display: none !important; }
+              .about-mobile-labels { display: grid !important; }
             }
           `}</style>
         </motion.div>
+
+        {/* Mobile-only labels — shown as a clean grid below the poster */}
+        <div className="about-mobile-labels" style={{
+          display: "none",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "10px", marginTop: "16px", maxWidth: "480px", marginLeft: "auto", marginRight: "auto",
+        }}>
+          {[
+            { color: "#C8A96E", label: "AI-generated title", desc: "Poetic & personal" },
+            { color: "#90EE90", label: "Green = Named stars", desc: "Sirius, Polaris, Betelgeuse" },
+            { color: "#E8A882", label: "Lines = Constellations", desc: "57 patterns mapped" },
+            { color: "#8AAFD4", label: "Place · Date · Time", desc: "Your exact moment" },
+            { color: "#F4A460", label: "Dedication text", desc: "AI or your own message" },
+          ].map((item, i) => (
+            <div key={i} style={{
+              padding: "10px 12px", borderRadius: "10px",
+              background: "rgba(8,14,26,0.8)",
+              border: `1px solid ${item.color}30`,
+            }}>
+              <p style={{ fontSize: "11px", fontWeight: 700, color: item.color, margin: "0 0 2px", letterSpacing: "0.5px", textTransform: "uppercase" }}>
+                {item.label}
+              </p>
+              <p style={{ fontSize: "11px", color: "rgba(138,175,212,0.6)", margin: 0, lineHeight: 1.3 }}>
+                {item.desc}
+              </p>
+            </div>
+          ))}
+        </div>
 
         <motion.p {...fadeUp} style={{
           textAlign: "center", fontSize: "14px",
@@ -303,6 +326,33 @@ export default function AboutPage() {
             </p>
           </div>
         </motion.div>
+
+        {/* Mobile-only labels for All Stars */}
+        <div className="about-mobile-labels" style={{
+          display: "none",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "10px", marginTop: "16px", maxWidth: "480px", marginLeft: "auto", marginRight: "auto",
+        }}>
+          {[
+            { color: "#C8A96E", label: "Inner bright zone", desc: "Stars above your horizon" },
+            { color: "#C8A96E", label: "Outer ring", desc: "Stars below the horizon" },
+            { color: "#19DBDE", label: "Horizon labels", desc: "N/S/E/W compass directions" },
+            { color: "#CCE50C", label: "Rising & Setting", desc: "Stars crossing the horizon" },
+          ].map((item, i) => (
+            <div key={i} style={{
+              padding: "10px 12px", borderRadius: "10px",
+              background: "rgba(8,14,26,0.8)",
+              border: `1px solid ${item.color}30`,
+            }}>
+              <p style={{ fontSize: "11px", fontWeight: 700, color: item.color, margin: "0 0 2px", letterSpacing: "0.5px", textTransform: "uppercase" }}>
+                {item.label}
+              </p>
+              <p style={{ fontSize: "11px", color: "rgba(138,175,212,0.6)", margin: 0, lineHeight: 1.3 }}>
+                {item.desc}
+              </p>
+            </div>
+          ))}
+        </div>
 
         <motion.p {...fadeUp} style={{
           textAlign: "center", fontSize: "14px",
