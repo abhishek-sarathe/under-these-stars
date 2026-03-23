@@ -7,24 +7,30 @@ import Link from "next/link";
 const posters = [
   {
     id: 1,
-    occasion: "Birthday",
-    title: "The Night a New Star Emerged",
-    location: "Jabalpur, India",
-    date: "1st March 2026",
+    occasion: "Custom",
+    title: "The Universe The Night A New Dream Went Live",
+    location: "Bengaluru, India",
+    date: "24th March 2026",
+    image: "/poster-launch.png",
+    theme: "All Stars · Light",
   },
   {
     id: 2,
-    occasion: "Anniversary",
-    title: "The Night We Promised Forever",
-    location: "Mumbai, India",
-    date: "14th February 2024",
+    occasion: "Birthday",
+    title: "The Stars on Your Birth Night",
+    location: "Jabalpur, India",
+    date: "1st January 1997",
+    image: "/poster-birthday.png",
+    theme: "Your Sky · Dark Navy",
   },
   {
     id: 3,
     occasion: "Wedding",
-    title: "When Two Worlds Became One",
-    location: "Bangalore, India",
-    date: "12th November 2023",
+    title: "The Night We Met Under Stars",
+    location: "Udaipur, India",
+    date: "31st May 2013",
+    image: "/poster-firstdate.png",
+    theme: "All Stars · Midnight Black",
   },
 ];
 
@@ -97,7 +103,7 @@ export default function Gallery() {
                 overflow: "hidden",
               }}>
                 <Image
-                  src="/poster-sample.png"
+                  src={poster.image}
                   alt={poster.title}
                   fill
                   style={{ objectFit: "cover" }}

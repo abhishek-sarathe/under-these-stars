@@ -58,22 +58,18 @@ export default function Navbar() {
 
       {/* Links */}
       <div style={{ display: "flex", alignItems: "center", gap: "clamp(10px, 2vw, 28px)", flexShrink: 0 }}>
-        <button onClick={() => scrollTo("how-it-works")} className="nav-link-hide"
-          style={{ background: "none", border: "none", cursor: "pointer",
-            fontSize: "14px", color: "rgba(138,175,212,0.8)", padding: 0, whiteSpace: "nowrap" }}
-          onMouseEnter={e => (e.currentTarget.style.color = "white")}
-          onMouseLeave={e => (e.currentTarget.style.color = "rgba(138,175,212,0.8)")}
-        >How it works</button>
+        <Link href="/#how-it-works" className="nav-link-hide"
+          style={{ fontSize: "14px", color: "rgba(138,175,212,0.8)",
+            textDecoration: "none", whiteSpace: "nowrap" }}
+        >How it works</Link>
         <Link href="/about" className="nav-link-hide"
           style={{ fontSize: "14px", color: "rgba(138,175,212,0.8)",
             textDecoration: "none", whiteSpace: "nowrap" }}
-        >About</Link>
-        <button onClick={() => scrollTo("pricing")} className="nav-link-hide"
-          style={{ background: "none", border: "none", cursor: "pointer",
-            fontSize: "14px", color: "rgba(138,175,212,0.8)", padding: 0, whiteSpace: "nowrap" }}
-          onMouseEnter={e => (e.currentTarget.style.color = "white")}
-          onMouseLeave={e => (e.currentTarget.style.color = "rgba(138,175,212,0.8)")}
-        >Pricing</button>
+        >About Star Maps</Link>
+        <Link href="/#pricing" className="nav-link-hide"
+          style={{ fontSize: "14px", color: "rgba(138,175,212,0.8)",
+            textDecoration: "none", whiteSpace: "nowrap" }}
+        >Pricing</Link>
         <Link href="/customize" style={{
           fontSize: "14px", fontWeight: 600,
           padding: "9px 16px",

@@ -20,7 +20,7 @@ export default function AboutPage() {
     }}>
 
       {/* ══════════════════════════════════════════════════════════
-          SECTION 1: Hero — "Get it in 5 seconds"
+          HERO
           ══════════════════════════════════════════════════════════ */}
       <section style={{ maxWidth: "960px", margin: "0 auto", padding: "0 24px" }}>
         <motion.div {...fadeUp} style={{ textAlign: "center", marginBottom: "56px" }}>
@@ -28,7 +28,7 @@ export default function AboutPage() {
             color: "#C8A96E", fontSize: "12px", fontWeight: 700,
             letterSpacing: "5px", textTransform: "uppercase", marginBottom: "16px",
           }}>
-            What is this?
+            What is a star map?
           </p>
           <h1 style={{
             fontFamily: "var(--font-playfair), Georgia, serif",
@@ -40,43 +40,68 @@ export default function AboutPage() {
           </h1>
           <p style={{
             fontSize: "clamp(16px, 2vw, 18px)", color: "rgba(138,175,212,0.75)",
-            lineHeight: 1.7, maxWidth: "580px", margin: "0 auto",
+            lineHeight: 1.7, maxWidth: "600px", margin: "0 auto",
           }}>
-            Pick any date. Any city. We compute where every star, planet, Sun and Moon
-            actually were — and turn it into a poster you can frame.
+            A star map is an astronomical record of exactly where every star, planet, Sun and Moon
+            were positioned at a specific moment in time — printed as a beautiful, frameable poster.
+            Pick any date. Any city. We compute the real sky and render it for you.
+          </p>
+        </motion.div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          YOUR SKY — Birthday poster (Dark Navy)
+          ══════════════════════════════════════════════════════════ */}
+      <section style={{ maxWidth: "960px", margin: "0 auto 80px", padding: "0 24px" }}>
+        <motion.div {...fadeUp} style={{ textAlign: "center", marginBottom: "40px" }}>
+          <div style={{
+            display: "inline-block", padding: "4px 14px", borderRadius: "20px",
+            background: "rgba(200,169,110,0.1)", border: "1px solid rgba(200,169,110,0.3)",
+            fontSize: "12px", fontWeight: 700, color: "#C8A96E",
+            letterSpacing: "2px", textTransform: "uppercase", marginBottom: "16px",
+          }}>
+            Map style 1
+          </div>
+          <h2 style={{
+            fontFamily: "var(--font-playfair), Georgia, serif",
+            fontSize: "clamp(24px, 4vw, 36px)", fontWeight: 700,
+            color: "white", marginBottom: "10px",
+          }}>
+            Your Sky
+          </h2>
+          <p style={{
+            fontSize: "16px", color: "rgba(138,175,212,0.7)",
+            maxWidth: "520px", margin: "0 auto",
+          }}>
+            The sky exactly as you would have seen it — looking straight up from your location at that moment. Centre is directly above your head. Edge is your horizon.
           </p>
         </motion.div>
 
-        {/* ── Visual explainer: poster with callouts ─────────── */}
         <motion.div
           initial={{ opacity: 0, y: 32 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          style={{
-            position: "relative",
-            maxWidth: "520px", margin: "0 auto 80px",
-          }}
+          transition={{ duration: 0.7, delay: 0.1 }}
+          style={{ position: "relative", maxWidth: "480px", margin: "0 auto" }}
         >
-          {/* Poster image */}
           <div style={{
             borderRadius: "16px", overflow: "hidden",
             border: "1px solid rgba(200,169,110,0.2)",
             boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
           }}>
             <Image
-              src="/poster-sample.png"
-              alt="Example star map poster showing the night sky over Jabalpur, India on 1st March 2026"
-              width={520} height={728}
+              src="/poster-birthday.png"
+              alt="Your Sky map — birthday poster showing the night sky from Jabalpur on 1st January 1997"
+              width={480} height={672}
               style={{ width: "100%", height: "auto", display: "block" }}
               priority
             />
           </div>
 
-          {/* Callout: Title */}
+          {/* Callout: AI Title */}
           <div className="about-callout" style={{
-            position: "absolute", top: "2%", right: "-10px",
-            background: "rgba(8,14,26,0.9)", border: "1px solid rgba(200,169,110,0.4)",
+            position: "absolute", top: "1%", right: "-12px",
+            background: "rgba(8,14,26,0.92)", border: "1px solid rgba(200,169,110,0.4)",
             borderRadius: "10px", padding: "10px 14px", maxWidth: "180px",
             backdropFilter: "blur(8px)",
           }}>
@@ -84,56 +109,70 @@ export default function AboutPage() {
               AI-generated title
             </p>
             <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.4 }}>
-              Poetic &amp; personal to your occasion
+              Poetic &amp; personal — or write your own
             </p>
           </div>
 
-          {/* Callout: Stars */}
+          {/* Callout: Named stars (green) */}
           <div className="about-callout" style={{
-            position: "absolute", top: "38%", left: "-10px",
-            background: "rgba(8,14,26,0.9)", border: "1px solid rgba(200,169,110,0.4)",
-            borderRadius: "10px", padding: "10px 14px", maxWidth: "170px",
-            backdropFilter: "blur(8px)",
-          }}>
-            <p style={{ fontSize: "11px", fontWeight: 700, color: "#C8A96E", margin: "0 0 3px", letterSpacing: "1px", textTransform: "uppercase" }}>
-              4,995 real stars
-            </p>
-            <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.4 }}>
-              From the Hipparcos catalog used by NASA
-            </p>
-          </div>
-
-          {/* Callout: Constellations */}
-          <div className="about-callout" style={{
-            position: "absolute", top: "55%", right: "-10px",
-            background: "rgba(8,14,26,0.9)", border: "1px solid rgba(200,169,110,0.4)",
-            borderRadius: "10px", padding: "10px 14px", maxWidth: "170px",
-            backdropFilter: "blur(8px)",
-          }}>
-            <p style={{ fontSize: "11px", fontWeight: 700, color: "#C8A96E", margin: "0 0 3px", letterSpacing: "1px", textTransform: "uppercase" }}>
-              57 constellations
-            </p>
-            <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.4 }}>
-              Lines &amp; labels, all toggleable
-            </p>
-          </div>
-
-          {/* Callout: Location line */}
-          <div className="about-callout" style={{
-            position: "absolute", bottom: "15%", left: "-10px",
-            background: "rgba(8,14,26,0.9)", border: "1px solid rgba(200,169,110,0.4)",
+            position: "absolute", top: "30%", left: "-12px",
+            background: "rgba(8,14,26,0.92)", border: "1px solid rgba(144,238,144,0.4)",
             borderRadius: "10px", padding: "10px 14px", maxWidth: "180px",
             backdropFilter: "blur(8px)",
           }}>
-            <p style={{ fontSize: "11px", fontWeight: 700, color: "#C8A96E", margin: "0 0 3px", letterSpacing: "1px", textTransform: "uppercase" }}>
-              Your moment
+            <p style={{ fontSize: "11px", fontWeight: 700, color: "#90EE90", margin: "0 0 3px", letterSpacing: "1px", textTransform: "uppercase" }}>
+              Green labels = Named stars
             </p>
             <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.4 }}>
-              City, date &amp; time — exactly as it happened
+              Sirius, Polaris, Betelgeuse — with spectral glow
             </p>
           </div>
 
-          {/* Mobile: hide callouts that overflow, show on larger screens */}
+          {/* Callout: Constellation lines */}
+          <div className="about-callout" style={{
+            position: "absolute", top: "48%", right: "-12px",
+            background: "rgba(8,14,26,0.92)", border: "1px solid rgba(232,168,130,0.4)",
+            borderRadius: "10px", padding: "10px 14px", maxWidth: "180px",
+            backdropFilter: "blur(8px)",
+          }}>
+            <p style={{ fontSize: "11px", fontWeight: 700, color: "#E8A882", margin: "0 0 3px", letterSpacing: "1px", textTransform: "uppercase" }}>
+              Lines &amp; white labels
+            </p>
+            <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.4 }}>
+              57 constellation patterns — Orion, Ursa Major, Cassiopeia...
+            </p>
+          </div>
+
+          {/* Callout: Location, Date, Time */}
+          <div className="about-callout" style={{
+            position: "absolute", bottom: "14%", left: "-12px",
+            background: "rgba(8,14,26,0.92)", border: "1px solid rgba(138,175,212,0.4)",
+            borderRadius: "10px", padding: "10px 14px", maxWidth: "180px",
+            backdropFilter: "blur(8px)",
+          }}>
+            <p style={{ fontSize: "11px", fontWeight: 700, color: "#8AAFD4", margin: "0 0 3px", letterSpacing: "1px", textTransform: "uppercase" }}>
+              Place · Date · Time
+            </p>
+            <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.4 }}>
+              Your exact moment recorded forever
+            </p>
+          </div>
+
+          {/* Callout: Dedication */}
+          <div className="about-callout" style={{
+            position: "absolute", bottom: "2%", right: "-12px",
+            background: "rgba(8,14,26,0.92)", border: "1px solid rgba(244,164,96,0.4)",
+            borderRadius: "10px", padding: "10px 14px", maxWidth: "180px",
+            backdropFilter: "blur(8px)",
+          }}>
+            <p style={{ fontSize: "11px", fontWeight: 700, color: "#F4A460", margin: "0 0 3px", letterSpacing: "1px", textTransform: "uppercase" }}>
+              Dedication text
+            </p>
+            <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.4 }}>
+              AI-written or your own personal message
+            </p>
+          </div>
+
           <style>{`
             @media (max-width: 600px) {
               .about-callout {
@@ -146,10 +185,136 @@ export default function AboutPage() {
             }
           `}</style>
         </motion.div>
+
+        <motion.p {...fadeUp} style={{
+          textAlign: "center", fontSize: "14px",
+          color: "rgba(138,175,212,0.5)", maxWidth: "480px", margin: "20px auto 0",
+          lineHeight: 1.6,
+        }}>
+          Only stars above the horizon at your location are shown — the same date in Mumbai and Delhi produces a different map.
+        </motion.p>
       </section>
 
       {/* ══════════════════════════════════════════════════════════
-          SECTION 2: "Not decoration — real science" strip
+          ALL STARS — Launch poster (Light theme)
+          ══════════════════════════════════════════════════════════ */}
+      <section style={{ maxWidth: "960px", margin: "0 auto 80px", padding: "0 24px" }}>
+        <motion.div {...fadeUp} style={{ textAlign: "center", marginBottom: "40px" }}>
+          <div style={{
+            display: "inline-block", padding: "4px 14px", borderRadius: "20px",
+            background: "rgba(200,169,110,0.1)", border: "1px solid rgba(200,169,110,0.3)",
+            fontSize: "12px", fontWeight: 700, color: "#C8A96E",
+            letterSpacing: "2px", textTransform: "uppercase", marginBottom: "16px",
+          }}>
+            Map style 2
+          </div>
+          <h2 style={{
+            fontFamily: "var(--font-playfair), Georgia, serif",
+            fontSize: "clamp(24px, 4vw, 36px)", fontWeight: 700,
+            color: "white", marginBottom: "10px",
+          }}>
+            All Stars
+          </h2>
+          <p style={{
+            fontSize: "16px", color: "rgba(138,175,212,0.7)",
+            maxWidth: "540px", margin: "0 auto",
+          }}>
+            The entire celestial sphere at your moment — every star and constellation in the universe, above and below your horizon, flattened into a circle.
+          </p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 32 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.1 }}
+          style={{ position: "relative", maxWidth: "480px", margin: "0 auto" }}
+        >
+          <div style={{
+            borderRadius: "16px", overflow: "hidden",
+            border: "1px solid rgba(200,169,110,0.2)",
+            boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
+          }}>
+            <Image
+              src="/poster-launch.png"
+              alt="All Stars map — full celestial sphere showing every constellation, Light theme"
+              width={480} height={672}
+              style={{ width: "100%", height: "auto", display: "block" }}
+            />
+          </div>
+
+          {/* Callout: Above horizon — inner bright zone */}
+          <div className="about-callout" style={{
+            position: "absolute", top: "28%", left: "-12px",
+            background: "rgba(8,14,26,0.92)", border: "1px solid rgba(200,169,110,0.4)",
+            borderRadius: "10px", padding: "10px 14px", maxWidth: "190px",
+            backdropFilter: "blur(8px)",
+          }}>
+            <p style={{ fontSize: "11px", fontWeight: 700, color: "#C8A96E", margin: "0 0 3px", letterSpacing: "1px", textTransform: "uppercase" }}>
+              Inner bright zone
+            </p>
+            <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.4 }}>
+              Stars above your horizon — what was visible to you that night
+            </p>
+          </div>
+
+          {/* Callout: Below horizon — outer ring */}
+          <div className="about-callout" style={{
+            position: "absolute", top: "18%", right: "-12px",
+            background: "rgba(8,14,26,0.92)", border: "1px solid rgba(200,169,110,0.4)",
+            borderRadius: "10px", padding: "10px 14px", maxWidth: "190px",
+            backdropFilter: "blur(8px)",
+          }}>
+            <p style={{ fontSize: "11px", fontWeight: 700, color: "#C8A96E", margin: "0 0 3px", letterSpacing: "1px", textTransform: "uppercase" }}>
+              Outer ring
+            </p>
+            <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.4 }}>
+              Stars below the horizon — the rest of the celestial sphere
+            </p>
+          </div>
+
+          {/* Callout: Horizon labels */}
+          <div className="about-callout" style={{
+            position: "absolute", top: "45%", right: "-12px",
+            background: "rgba(8,14,26,0.92)", border: "1px solid rgba(25,219,222,0.3)",
+            borderRadius: "10px", padding: "10px 14px", maxWidth: "185px",
+            backdropFilter: "blur(8px)",
+          }}>
+            <p style={{ fontSize: "11px", fontWeight: 700, color: "#19DBDE", margin: "0 0 3px", letterSpacing: "1px", textTransform: "uppercase" }}>
+              Horizon labels
+            </p>
+            <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.4 }}>
+              N/S/E/W mark where the horizon was from your location
+            </p>
+          </div>
+
+          {/* Callout: Rising/Setting */}
+          <div className="about-callout" style={{
+            position: "absolute", top: "58%", left: "-12px",
+            background: "rgba(8,14,26,0.92)", border: "1px solid rgba(204,229,12,0.3)",
+            borderRadius: "10px", padding: "10px 14px", maxWidth: "180px",
+            backdropFilter: "blur(8px)",
+          }}>
+            <p style={{ fontSize: "11px", fontWeight: 700, color: "#CCE50C", margin: "0 0 3px", letterSpacing: "1px", textTransform: "uppercase" }}>
+              Rising &amp; Setting
+            </p>
+            <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.4 }}>
+              Stars crossing the horizon at that exact moment
+            </p>
+          </div>
+        </motion.div>
+
+        <motion.p {...fadeUp} style={{
+          textAlign: "center", fontSize: "14px",
+          color: "rgba(138,175,212,0.5)", maxWidth: "480px", margin: "20px auto 0",
+          lineHeight: 1.6,
+        }}>
+          All Stars shows the grand picture — the complete universe frozen at your moment. Not sure which style? Get both and decide after.
+        </motion.p>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          STATS STRIP — "Not an illustration"
           ══════════════════════════════════════════════════════════ */}
       <section style={{
         background: "rgba(200,169,110,0.04)",
@@ -169,12 +334,9 @@ export default function AboutPage() {
             fontSize: "16px", color: "rgba(138,175,212,0.75)",
             lineHeight: 1.8, maxWidth: "600px", margin: "0 auto 36px",
           }}>
-            We use NASA&apos;s DE440 planetary ephemeris and the Hipparcos star catalog —
-            the same datasets professional astronomers use — to compute
-            exact positions for any date between 1900 and today.
+            Most star maps online are decorative art with stars scattered randomly. Ours are computed from NASA&apos;s DE440 planetary ephemeris and the Hipparcos catalog — the same datasets professional astronomers use.
           </p>
 
-          {/* Quick proof points */}
           <div style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
@@ -199,14 +361,9 @@ export default function AboutPage() {
               >
                 <p style={{
                   fontFamily: "var(--font-playfair), Georgia, serif",
-                  fontSize: "28px", fontWeight: 700, color: "#C8A96E",
-                  margin: "0 0 4px",
-                }}>
-                  {item.num}
-                </p>
-                <p style={{ fontSize: "13px", color: "rgba(138,175,212,0.6)", margin: 0 }}>
-                  {item.label}
-                </p>
+                  fontSize: "28px", fontWeight: 700, color: "#C8A96E", margin: "0 0 4px",
+                }}>{item.num}</p>
+                <p style={{ fontSize: "13px", color: "rgba(138,175,212,0.6)", margin: 0 }}>{item.label}</p>
               </motion.div>
             ))}
           </div>
@@ -214,203 +371,106 @@ export default function AboutPage() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════
-          SECTION 3: Two map types — side by side
+          WHAT'S ON YOUR POSTER — detailed but scannable
           ══════════════════════════════════════════════════════════ */}
-      <section style={{ maxWidth: "900px", margin: "0 auto 80px", padding: "0 24px" }}>
-        <motion.div {...fadeUp} style={{ textAlign: "center", marginBottom: "48px" }}>
+      <section style={{ maxWidth: "720px", margin: "0 auto 80px", padding: "0 24px" }}>
+        <motion.div {...fadeUp} style={{ textAlign: "center", marginBottom: "40px" }}>
           <h2 style={{
             fontFamily: "var(--font-playfair), Georgia, serif",
             fontSize: "clamp(22px, 3.5vw, 32px)", fontWeight: 700,
             color: "white", marginBottom: "12px",
           }}>
-            Two ways to see your sky
-          </h2>
-          <p style={{ fontSize: "16px", color: "rgba(138,175,212,0.6)", maxWidth: "480px", margin: "0 auto" }}>
-            Choose one, or get both and decide which to frame.
-          </p>
-        </motion.div>
-
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-          gap: "24px",
-        }}>
-          {/* Your Sky card */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            style={{
-              borderRadius: "16px", overflow: "hidden",
-              border: "1px solid rgba(255,255,255,0.08)",
-              background: "rgba(27,45,79,0.15)",
-            }}
-          >
-            <div style={{
-              padding: "40px 32px 32px", textAlign: "center",
-              background: "radial-gradient(circle at 50% 80%, rgba(200,169,110,0.08) 0%, transparent 70%)",
-            }}>
-              <div style={{
-                width: "120px", height: "120px", borderRadius: "50%", margin: "0 auto 20px",
-                border: "2px solid rgba(200,169,110,0.3)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                background: "radial-gradient(circle, #0D1B36 0%, #0B1426 100%)",
-                fontSize: "48px",
-              }}>
-                🔭
-              </div>
-              <h3 style={{
-                fontFamily: "var(--font-playfair), Georgia, serif",
-                fontSize: "22px", fontWeight: 700, color: "white", marginBottom: "4px",
-              }}>
-                Your Sky
-              </h3>
-              <p style={{ fontSize: "13px", color: "#C8A96E", fontWeight: 600, margin: 0 }}>
-                What you would have seen looking up
-              </p>
-            </div>
-            <div style={{ padding: "0 28px 32px" }}>
-              <p style={{
-                fontSize: "14px", color: "rgba(138,175,212,0.7)",
-                lineHeight: 1.7, marginBottom: "20px",
-              }}>
-                Centre = directly above your head. Edge = horizon.
-                Only stars visible from your exact location are shown.
-                The same date in Mumbai and Delhi produces a different map.
-              </p>
-              <div style={{
-                padding: "12px 16px", borderRadius: "8px",
-                background: "rgba(200,169,110,0.06)",
-                border: "1px solid rgba(200,169,110,0.15)",
-                fontSize: "13px", color: "rgba(200,169,110,0.7)", lineHeight: 1.5,
-              }}>
-                Best for: birthdays, personal moments — your unique sky
-              </div>
-            </div>
-          </motion.div>
-
-          {/* All Stars card */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            style={{
-              borderRadius: "16px", overflow: "hidden",
-              border: "1px solid rgba(255,255,255,0.08)",
-              background: "rgba(27,45,79,0.15)",
-            }}
-          >
-            <div style={{
-              padding: "40px 32px 32px", textAlign: "center",
-              background: "radial-gradient(circle at 50% 80%, rgba(200,169,110,0.08) 0%, transparent 70%)",
-            }}>
-              <div style={{
-                width: "120px", height: "120px", borderRadius: "50%", margin: "0 auto 20px",
-                border: "2px solid rgba(200,169,110,0.3)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                background: "radial-gradient(circle, #0D1B36 0%, #0B1426 100%)",
-                fontSize: "48px",
-              }}>
-                🌌
-              </div>
-              <h3 style={{
-                fontFamily: "var(--font-playfair), Georgia, serif",
-                fontSize: "22px", fontWeight: 700, color: "white", marginBottom: "4px",
-              }}>
-                All Stars
-              </h3>
-              <p style={{ fontSize: "13px", color: "#C8A96E", fontWeight: 600, margin: 0 }}>
-                The entire celestial sphere at your moment
-              </p>
-            </div>
-            <div style={{ padding: "0 28px 32px" }}>
-              <p style={{
-                fontSize: "14px", color: "rgba(138,175,212,0.7)",
-                lineHeight: 1.7, marginBottom: "20px",
-              }}>
-                Every constellation in the sky — above and below the horizon.
-                The full universe flattened into a circle, centred on the north celestial pole.
-              </p>
-              <div style={{
-                padding: "12px 16px", borderRadius: "8px",
-                background: "rgba(200,169,110,0.06)",
-                border: "1px solid rgba(200,169,110,0.15)",
-                fontSize: "13px", color: "rgba(200,169,110,0.7)", lineHeight: 1.5,
-              }}>
-                Best for: weddings, anniversaries — the grand cosmic picture
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════
-          SECTION 4: What's on the poster — quick visual list
-          ══════════════════════════════════════════════════════════ */}
-      <section style={{ maxWidth: "720px", margin: "0 auto 80px", padding: "0 24px" }}>
-        <motion.div {...fadeUp}>
-          <h2 style={{
-            fontFamily: "var(--font-playfair), Georgia, serif",
-            fontSize: "clamp(22px, 3.5vw, 32px)", fontWeight: 700,
-            color: "white", marginBottom: "12px", textAlign: "center",
-          }}>
             What&apos;s on your poster
           </h2>
-          <p style={{
-            fontSize: "16px", color: "rgba(138,175,212,0.6)",
-            textAlign: "center", marginBottom: "40px",
-          }}>
+          <p style={{ fontSize: "15px", color: "rgba(138,175,212,0.55)" }}>
             Everything is real, computed, and customisable.
           </p>
         </motion.div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {[
-            { icon: "✦", title: "Stars", desc: "4,995 stars from the Hipparcos catalog, sized by actual brightness" },
-            { icon: "⟋", title: "Constellation lines", desc: "57 constellations with connecting lines and arc-curved labels — toggleable" },
-            { icon: "☀", title: "Sun & Moon", desc: "Exact position. The Moon shows its correct phase for your date" },
-            { icon: "◉", title: "Planets", desc: "Mercury, Venus, Mars, Jupiter, Saturn — colour-coded by their real hues" },
-            { icon: "★", title: "Named stars", desc: "Sirius, Polaris, Vega, Betelgeuse — highlighted with spectral glow" },
-            { icon: "✎", title: "Your title & dedication", desc: "AI-generated or write your own. Custom fonts and colours available" },
-            { icon: "◈", title: "6 colour themes", desc: "Dark Navy, Midnight Black, Sepia, Vintage, Light, Burgundy" },
+            { icon: "⟋", title: "Constellations", color: "#E8A882",
+              desc: "Constellations are patterns of stars named by ancient astronomers — Orion, Ursa Major, Scorpius. The 57 most recognisable ones are drawn with connecting lines and curved labels. These patterns guided navigators and poets for thousands of years. You can toggle lines and labels independently." },
+            { icon: "★", title: "Named stars", color: "#90EE90",
+              desc: "About 30 famous stars get special treatment — Sirius (the brightest), Polaris (the North Star), Betelgeuse, Vega, Arcturus. They appear with a subtle spectral glow matching their real colour (blue for hot stars, red for cool ones) and a green label." },
+            { icon: "☀", title: "Sun, Moon & Planets", color: "#FFF176",
+              desc: "Mercury, Venus, Mars, Jupiter and Saturn are at their exact positions, colour-coded by their real hues. The Sun appears as a glowing disc — even in daytime (because the universe doesn't care what time it is). The Moon shows its correct phase for your date." },
+            { icon: "◎", title: "Horizon & directions", color: "#19DBDE",
+              desc: "On the All Stars map, a horizon ellipse separates visible sky from stars below it. N/S/E/W labels mark compass directions. Stars crossing the horizon are labelled as rising or setting in yellow-green." },
           ].map((item, i) => (
-            <motion.div key={i}
-              initial={{ opacity: 0, x: -16 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.35, delay: i * 0.05 }}
-              style={{
-                display: "flex", alignItems: "flex-start", gap: "16px",
-                padding: "16px 20px", borderRadius: "12px",
-                background: "rgba(255,255,255,0.02)",
-                border: "1px solid rgba(255,255,255,0.05)",
-              }}
-            >
-              <span style={{
-                fontSize: "18px", flexShrink: 0, width: "32px", height: "32px",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                background: "rgba(200,169,110,0.1)", borderRadius: "8px",
-                color: "#C8A96E",
-              }}>
-                {item.icon}
-              </span>
-              <div>
-                <p style={{ fontSize: "15px", fontWeight: 600, color: "white", margin: "0 0 3px" }}>
-                  {item.title}
-                </p>
-                <p style={{ fontSize: "13px", color: "rgba(138,175,212,0.6)", margin: 0, lineHeight: 1.5 }}>
-                  {item.desc}
-                </p>
-              </div>
+            <motion.div key={i} {...fadeUp} style={{
+              padding: "20px 24px", borderRadius: "14px",
+              background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)",
+            }}>
+              <p style={{ fontSize: "15px", fontWeight: 700, color: "white", margin: "0 0 8px" }}>
+                <span style={{ color: item.color }}>{item.icon}</span> &nbsp;{item.title}
+              </p>
+              <p style={{ fontSize: "14px", color: "rgba(138,175,212,0.65)", margin: 0, lineHeight: 1.7 }}>
+                {item.desc}
+              </p>
             </motion.div>
           ))}
         </div>
       </section>
 
       {/* ══════════════════════════════════════════════════════════
-          SECTION 5: What you get — deliverables
+          CUSTOMISATION — everything you can change
+          ══════════════════════════════════════════════════════════ */}
+      <section style={{ maxWidth: "720px", margin: "0 auto 80px", padding: "0 24px" }}>
+        <motion.div {...fadeUp} style={{ textAlign: "center", marginBottom: "40px" }}>
+          <h2 style={{
+            fontFamily: "var(--font-playfair), Georgia, serif",
+            fontSize: "clamp(22px, 3.5vw, 32px)", fontWeight: 700,
+            color: "white", marginBottom: "12px",
+          }}>
+            Make it completely yours
+          </h2>
+          <p style={{ fontSize: "15px", color: "rgba(138,175,212,0.55)" }}>
+            Every element is customisable. We pick the best defaults, but you have full control.
+          </p>
+        </motion.div>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: "14px",
+        }}>
+          {[
+            { label: "6 colour themes", detail: "Dark Navy, Midnight Black, Sepia, Vintage, Light, Burgundy" },
+            { label: "Title", detail: "AI-generated, pick from suggestions, or write your own" },
+            { label: "Dedication line", detail: "AI-written warm message or your custom text" },
+            { label: "Title & dedication fonts", detail: "Playfair, Cinzel, Dancing Script, Raleway, Montserrat and more" },
+            { label: "Colours", detail: "Title, dedication, background, constellation lines — all customisable" },
+            { label: "Star density", detail: "From minimal bright stars to a dense star field" },
+            { label: "Constellation lines & labels", detail: "Toggle independently — lines only, labels only, or both" },
+            { label: "Planet, Sun, Moon sizes", detail: "Adjust the visual prominence of each body" },
+            { label: "Named star labels", detail: "Show or hide star name labels" },
+            { label: "Location format", detail: "City only, City + Country, Full address, or Coordinates" },
+          ].map((item, i) => (
+            <motion.div key={i}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.3, delay: i * 0.04 }}
+              style={{
+                padding: "16px 18px", borderRadius: "12px",
+                background: "rgba(200,169,110,0.04)",
+                border: "1px solid rgba(200,169,110,0.12)",
+              }}
+            >
+              <p style={{ fontSize: "14px", fontWeight: 600, color: "#C8A96E", margin: "0 0 4px" }}>
+                {item.label}
+              </p>
+              <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.55)", margin: 0, lineHeight: 1.5 }}>
+                {item.detail}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          WHAT YOU RECEIVE
           ══════════════════════════════════════════════════════════ */}
       <section style={{ maxWidth: "720px", margin: "0 auto 80px", padding: "0 24px" }}>
         <motion.div {...fadeUp} style={{
@@ -430,7 +490,7 @@ export default function AboutPage() {
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               {[
                 { format: "PNG", use: "Digital frames, social sharing, home printing" },
-                { format: "PDF", use: "Professional print shops — optimised for A4 matte/satin paper" },
+                { format: "PDF", use: "Professional print shops — optimised for A4 matte or satin paper" },
               ].map((item, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: "16px" }}>
                   <span style={{
@@ -453,14 +513,14 @@ export default function AboutPage() {
               border: "1px solid rgba(29,158,117,0.2)",
               fontSize: "13px", color: "rgba(138,175,212,0.7)", lineHeight: 1.6,
             }}>
-              Delivered instantly to your email after payment. Download links never expire.
+              Delivered instantly to your email after payment. Download links never expire. You can re-download anytime.
             </div>
           </div>
         </motion.div>
       </section>
 
       {/* ══════════════════════════════════════════════════════════
-          SECTION 6: CTA
+          CTA — subtle gift angle
           ══════════════════════════════════════════════════════════ */}
       <motion.section {...fadeUp} style={{
         textAlign: "center", maxWidth: "560px",
@@ -475,10 +535,16 @@ export default function AboutPage() {
         </h2>
         <p style={{
           fontSize: "16px", color: "rgba(138,175,212,0.65)",
-          lineHeight: 1.7, marginBottom: "32px",
+          lineHeight: 1.7, marginBottom: "14px",
         }}>
-          Birthdays, weddings, anniversaries, first dates — the stars were there.
-          Now you can frame them.
+          Birthdays, weddings, first dates, the day your child arrived — the stars were there, silently watching.
+        </p>
+        <p style={{
+          fontSize: "15px", color: "rgba(138,175,212,0.5)",
+          lineHeight: 1.7, marginBottom: "32px", fontStyle: "italic",
+        }}>
+          Some people give flowers. Some give jewellery.<br />
+          You could give someone the universe from their most important night.
         </p>
         <Link href="/customize" style={{
           display: "inline-flex", alignItems: "center", gap: "10px",

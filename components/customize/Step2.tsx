@@ -88,7 +88,7 @@ const HANDPICKED: Record<string, string[]> = {
   Wedding:     ["When Two Skies Became One", "The Night Forever Began", "Married Under These Stars", "The Universe Said Yes"],
   "First Date":["The Night That Changed Everything", "When the Stars Aligned", "The Sky the Night We Met", "An Accidental Universe"],
   "Baby Birth":["A New Star in Our Universe", "The Night Our World Changed", "Welcome to the Stars", "The Sky You Were Born Under"],
-  Custom:      ["The Night That Mattered", "A Sky Worth Remembering", "Under These Stars", "The Universe Remembers"],
+  Custom:      ["The Night That Mattered", "A Sky Worth Remembering", "The Universe When A New Dream Went Live", "The Universe Remembers"],
 };
 
 const labelStyle: React.CSSProperties = {
