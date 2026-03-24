@@ -977,8 +977,8 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
                   <img
                     src={
                       data.mapType === "fullsky"
-                        ? (previewImages["fullsky"] ? `data:image/png;base64,${previewImages["fullsky"]}` : "/poster-sample.png")
-                        : (previewImages["zenith"]  ? `data:image/png;base64,${previewImages["zenith"]}`  : "/poster-sample.png")
+                        ? (previewImages["fullsky"] ? `data:image/png;base64,${previewImages["fullsky"]}` : "/poster-birthday.png")
+                        : (previewImages["zenith"]  ? `data:image/png;base64,${previewImages["zenith"]}`  : "/poster-birthday.png")
                     }
                     alt="preview"
                     style={{ width: "100%", height: "100%", objectFit: "contain" }} />
@@ -1010,7 +1010,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
                     aspectRatio: "3/4",
                   }}>
                     <img
-                      src={previewImages["fullsky"] ? `data:image/png;base64,${previewImages["fullsky"]}` : "/poster-sample.png"}
+                      src={previewImages["fullsky"] ? `data:image/png;base64,${previewImages["fullsky"]}` : "/poster-birthday.png"}
                       alt="All Stars" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
                     <div style={{
                       position: "absolute", inset: 0, display: "flex",

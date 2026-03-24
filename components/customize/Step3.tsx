@@ -215,7 +215,15 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
       if (!resp.ok) throw new Error("Could not create order.");
       const orderData = await resp.json();
 
-      // Same-tab redirect — no popup blocker issues
+      // Free order (100% coupon) — skip Razorpay, go straight to polling
+      if (orderData.amount === 0 || orderData.key_id === "mock") {
+        setOrderId(orderData.order_id);
+        setLoading(false);
+        pollForCompletion(orderData.order_id);
+        return;
+      }
+
+      // Same-tab redirect to Razorpay checkout
       const callbackUrl = encodeURIComponent(window.location.href);
       window.location.href = `${API_URL}/checkout/${orderData.order_id}?callback_url=${callbackUrl}`;
 
