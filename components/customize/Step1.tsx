@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
 import type { MapFormData } from "./CustomizeFlow";
 import DatePicker from "./DatePicker";
+import posthog from "posthog-js";
 
 const OCCASIONS = ["Birthday", "Anniversary", "Wedding", "First Date", "Baby Birth", "Custom"];
 
@@ -110,6 +111,15 @@ export default function Step1({ data, update, onNext }: Props) {
   const handleNext = () => {
     if (canProceed) onNext();
   };
+
+  // personal_context_entered should fire once per customization flow.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const key = "uts_ph_personal_context_entered";
+    if (sessionStorage.getItem(key) === "true") return;
+    sessionStorage.setItem(key, "true");
+    posthog.capture("personal_context_entered");
+  }, []);
 
   return (
     <motion.div

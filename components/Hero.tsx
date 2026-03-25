@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 
 const STARS = Array.from({ length: 120 }, (_, i) => ({
   id: i,
@@ -35,6 +36,40 @@ export default function Hero() {
       setOccasionIdx(i => (i + 1) % OCCASIONS.length);
     }, 2800);
     return () => clearInterval(interval);
+  }, []);
+
+  // hook_engaged = meaningful landing interest (time + scroll), fired once.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const sessionKey = "uts_ph_hook_engaged";
+    const w = window as any;
+    const alreadyTracked = w.__hookTracked || sessionStorage.getItem(sessionKey) === "true";
+    if (alreadyTracked) return;
+
+    const captureOnce = (trigger: string) => {
+      const w2 = window as any;
+      if (w2.__hookTracked) return;
+      w2.__hookTracked = true;
+      try {
+        sessionStorage.setItem(sessionKey, "true");
+      } catch {}
+      posthog.capture("hook_engaged", { trigger });
+    };
+
+    const t = window.setTimeout(() => captureOnce("time_on_hero_3s"), 3000);
+    const onScroll = () => {
+      if (window.scrollY > 200) {
+        captureOnce("scroll_depth");
+        window.removeEventListener("scroll", onScroll);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
@@ -141,14 +176,18 @@ export default function Hero() {
           whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           style={{ display: "inline-block", marginBottom: "20px" }}
         >
-          <Link href="/customize" style={{
+        <Link
+            href="/customize"
+            onClick={() => posthog.capture("cta_clicked", { location: "hero" })}
+            style={{
             display: "inline-flex", alignItems: "center", gap: "10px",
             padding: "18px 44px",
             background: "linear-gradient(135deg, #C8A96E 0%, #E0C080 100%)",
             color: "#080E1A", fontWeight: 700, fontSize: "17px",
             borderRadius: "14px", textDecoration: "none", letterSpacing: "0.2px",
             boxShadow: "0 0 40px rgba(200,169,110,0.25)",
-          }}>
+          }}
+          >
             Create your star map
             <span style={{ fontSize: "20px" }}>→</span>
           </Link>

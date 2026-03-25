@@ -98,6 +98,18 @@ export default function CustomizeFlow() {
       sessionStorage.removeItem(STORAGE_KEY);
       sessionStorage.removeItem(STEP_KEY);
     } catch {}
+
+    // Reset PostHog funnel event gates for a fresh flow.
+    try {
+      const keys = [
+        "uts_ph_personal_context_entered",
+        "uts_ph_message_completed_any",
+        "uts_ph_preview_generated",
+        "uts_ph_payment_initiated_pending",
+        "uts_ph_payment_success_sent",
+      ];
+      for (const k of keys) sessionStorage.removeItem(k);
+    } catch {}
   };
 
   return (

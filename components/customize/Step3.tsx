@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import type { MapFormData } from "./CustomizeFlow";
+import posthog from "posthog-js";
 
 type Props = {
   data: MapFormData;
@@ -64,10 +65,24 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
   useEffect(() => {
     const params   = new URLSearchParams(window.location.search);
     const rzpOrder = params.get("rzp_order_id");
+    const rzpPayment = params.get("rzp_payment_id");
+
     if (rzpOrder) {
       setOrderId(rzpOrder);
       window.history.replaceState({}, "", window.location.pathname);
       pollForCompletion(rzpOrder);
+      return;
+    }
+
+    // If we initiated payment and came back without Razorpay params, treat it as user closing checkout.
+    if (!rzpOrder && !rzpPayment) {
+      try {
+        const pending = sessionStorage.getItem("uts_ph_payment_initiated_pending") === "true";
+        if (pending) {
+          sessionStorage.removeItem("uts_ph_payment_initiated_pending");
+          posthog.capture("payment_failed", { reason: "user_closed" });
+        }
+      } catch {}
     }
   }, []);
 
@@ -78,6 +93,23 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
         const resp = await fetch(`${API_URL}/api/v1/orders/${oid}`);
         const d    = await resp.json();
         if (d.status === "paid") {
+          try {
+            if (sessionStorage.getItem("uts_ph_payment_success_sent") !== "true") {
+              sessionStorage.setItem("uts_ph_payment_success_sent", "true");
+              sessionStorage.removeItem("uts_ph_payment_initiated_pending");
+
+              const paymentId =
+                d?.razorpay_payment_id ||
+                d?.payment_id ||
+                d?.razorpayPaymentId ||
+                null;
+
+              posthog.capture("payment_success", {
+                payment_id: paymentId,
+              });
+            }
+          } catch {}
+
           const urls: Record<string, string> = {};
           if (d.zenith_png_url)  urls.zenith_png  = d.zenith_png_url;
           if (d.zenith_pdf_url)  urls.zenith_pdf  = d.zenith_pdf_url;
@@ -225,6 +257,13 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
 
       // Same-tab redirect to Razorpay checkout
       const callbackUrl = encodeURIComponent(window.location.href);
+
+      // payment_initiated = right before opening Razorpay checkout.
+      try {
+        sessionStorage.setItem("uts_ph_payment_initiated_pending", "true");
+        posthog.capture("payment_initiated", { amount: 499 });
+      } catch {}
+
       window.location.href = `${API_URL}/checkout/${orderData.order_id}?callback_url=${callbackUrl}`;
 
     } catch (e: any) {
@@ -266,7 +305,13 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
                 </p>
                 <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
                   {png && (
-                    <a href={png} download target="_blank" rel="noopener noreferrer" style={{
+                    <a
+                      href={png}
+                      download
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => posthog.capture("poster_downloaded", { type, format: "png" })}
+                      style={{
                       display: "inline-flex", alignItems: "center", gap: "8px",
                       padding: "12px 24px",
                       background: "linear-gradient(135deg, #C8A96E, #E0C080)",
@@ -275,7 +320,13 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
                     }}>↓ Download PNG</a>
                   )}
                   {pdf && (
-                    <a href={pdf} download target="_blank" rel="noopener noreferrer" style={{
+                    <a
+                      href={pdf}
+                      download
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => posthog.capture("poster_downloaded", { type, format: "pdf" })}
+                      style={{
                       display: "inline-flex", alignItems: "center", gap: "8px",
                       padding: "12px 24px", background: "transparent",
                       color: "#C8A96E", fontWeight: 700, fontSize: "14px",

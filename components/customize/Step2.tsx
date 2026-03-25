@@ -5,8 +5,9 @@
 
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { MapFormData } from "./CustomizeFlow";
+import posthog from "posthog-js";
 
 type Props = {
   data: MapFormData;
@@ -220,6 +221,10 @@ function Tier1Panel({ suffix, data, update, titles, occasion }: {
   const customTitle = (data as any)[customTitleKey] ?? data.customTitle  ?? "";
   const wishingText = (data as any)[wishingKey]     ?? data.wishingText  ?? "";
 
+  // Debounced dedication tracking (avoid per-keystroke spam).
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestMessageRef = useRef<string>(wishingText || "");
+
   return (
     <>
       {/* Color theme */}
@@ -227,14 +232,19 @@ function Tier1Panel({ suffix, data, update, titles, occasion }: {
         <label style={labelStyle}>Color theme</label>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
           {THEMES.map(t => (
-            <button key={t.id} onClick={() => update({
-              [themeKey]: t.id,
-              // Clear custom colors so new theme defaults take effect
-              [`titleColor_${suffix}`]: undefined,
-              [`occasionColor_${suffix}`]: undefined,
-              [`constColor_${suffix}`]: undefined,
-              [`bgColor_${suffix}`]: undefined,
-            } as any)}
+            <button
+              key={t.id}
+              onClick={() => {
+                posthog.capture("theme_selected", { theme: t.id });
+                update({
+                  [themeKey]: t.id,
+                  // Clear custom colors so new theme defaults take effect
+                  [`titleColor_${suffix}`]: undefined,
+                  [`occasionColor_${suffix}`]: undefined,
+                  [`constColor_${suffix}`]: undefined,
+                  [`bgColor_${suffix}`]: undefined,
+                } as any);
+              }}
               style={{
                 padding: "14px 10px", borderRadius: "12px", cursor: "pointer",
                 background: t.bg, position: "relative",
@@ -336,8 +346,32 @@ function Tier1Panel({ suffix, data, update, titles, occasion }: {
           Dedication line
           <span style={{ fontWeight: 400, letterSpacing: 0, textTransform: "none", marginLeft: "8px", color: "rgba(138,175,212,0.4)", fontSize: "11px" }}>optional</span>
         </label>
-        <input style={inputStyle} placeholder='e.g. "Happy Birthday Priya!" — AI writes one if blank'
-          value={wishingText} onChange={e => update({ [wishingKey]: e.target.value } as any)}
+        <input
+          style={inputStyle}
+          placeholder='e.g. "Happy Birthday Priya!" — AI writes one if blank'
+          value={wishingText}
+          onChange={e => {
+            const next = e.target.value;
+            latestMessageRef.current = next;
+            update({ [wishingKey]: next } as any);
+
+            const completedKey = "uts_ph_message_completed_any";
+            if (!next.trim()) {
+              if (debounceRef.current) clearTimeout(debounceRef.current);
+              return;
+            }
+
+            if (debounceRef.current) clearTimeout(debounceRef.current);
+            debounceRef.current = setTimeout(() => {
+              try {
+                if (sessionStorage.getItem(completedKey) === "true") return;
+                const latest = latestMessageRef.current;
+                if (!latest.trim()) return;
+                sessionStorage.setItem(completedKey, "true");
+                posthog.capture("message_completed", { length: latest.length });
+              } catch {}
+            }, 800);
+          }}
           onFocus={e => (e.target.style.borderColor = "rgba(200,169,110,0.6)")}
           onBlur={e  => (e.target.style.borderColor = "rgba(255,255,255,0.1)")} />
       </div>
@@ -561,6 +595,16 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
         return suffixed !== undefined ? suffixed : (data as any)[key];
       };
 
+      const selectedTheme =
+        mapType === "both"
+          ? get("theme", "zenith") || get("theme", "fullsky") || "Dark Navy"
+          : get("theme", mapType === "zenith" ? "zenith" : "fullsky") || "Dark Navy";
+
+      const hasUserMessage =
+        mapType === "both"
+          ? Boolean(get("wishingText", "zenith") || get("wishingText", "fullsky"))
+          : Boolean(get("wishingText", mapType === "zenith" ? "zenith" : "fullsky"));
+
       // Build per-map fields for all maps being requested
       const mapsToSend = mapType === "both" ? ["zenith", "fullsky"] : [mapType];
       const perMapFields: Record<string, any> = {};
@@ -658,6 +702,18 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
       setGeneratedWishing(prev => ({ ...prev,...newWishing }));
       if (Object.keys(formUpdates).length) update(formUpdates as any);
       setGenerated(true);
+
+      // preview_generated + emotional_peak_reached are funnel moments.
+      try {
+        const previewKey = "uts_ph_preview_generated";
+        if (sessionStorage.getItem(previewKey) !== "true") {
+          sessionStorage.setItem(previewKey, "true");
+          posthog.capture("preview_generated", {
+            theme: selectedTheme,
+            has_message: hasUserMessage,
+          });
+        }
+      } catch {}
 
     } catch (e: any) {
       setError(e.message || "Preview failed. Please try again.");
