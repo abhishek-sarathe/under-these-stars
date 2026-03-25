@@ -19,6 +19,19 @@ export default function PostHogProvider({ children }: Props) {
 
     if (!key || !host) return;
 
+    try {
+      if (window.location.search.includes("internal=true")) {
+        window.localStorage.setItem("internal_user", "true");
+  
+        // Optional: clean URL after setting
+        const url = new URL(window.location.href);
+        url.searchParams.delete("internal");
+        window.history.replaceState({}, "", url.toString());
+      }
+    } catch {
+      // Ignore
+    }
+
     posthog.init(key, {
       api_host: host,
       capture_pageview: true,
