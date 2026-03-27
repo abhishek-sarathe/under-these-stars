@@ -123,7 +123,7 @@ export default function Hero() {
             letterSpacing: "5px", textTransform: "uppercase", marginBottom: "24px",
           }}
         >
-          Astronomical portrait of your moment
+          The perfect gift for someone special
         </motion.p>
 
         <h1 style={{
@@ -168,8 +168,7 @@ export default function Hero() {
           color: "rgba(138,175,212,0.85)", maxWidth: "540px",
           margin: "0 auto 48px",
         }}>
-          We compute the exact position of every star, planet, Sun and Moon
-          for any moment in history — rendered as a print-ready poster you'll frame forever.
+          Gift them the night sky exactly as it looked on your anniversary, their birthday, or the moment you'll never forget — rendered as a beautiful poster, delivered instantly.
         </p>
 
         <motion.div
