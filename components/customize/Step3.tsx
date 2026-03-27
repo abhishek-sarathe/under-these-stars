@@ -255,16 +255,50 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
         return;
       }
 
-      // Same-tab redirect to Razorpay checkout
-      const callbackUrl = encodeURIComponent(window.location.href);
+      // // Same-tab redirect to Razorpay checkout
+      // const callbackUrl = encodeURIComponent(window.location.href);
 
-      // payment_initiated = right before opening Razorpay checkout.
+      // // payment_initiated = right before opening Razorpay checkout.
+      // try {
+      //   sessionStorage.setItem("uts_ph_payment_initiated_pending", "true");
+      //   posthog.capture("payment_initiated", { amount: 499 });
+      // } catch {}
+
+      // window.location.href = `${API_URL}/checkout/${orderData.order_id}?callback_url=${callbackUrl}`;
       try {
         sessionStorage.setItem("uts_ph_payment_initiated_pending", "true");
-        posthog.capture("payment_initiated", { amount: 499 });
+        posthog.capture("payment_initiated", { amount: orderData.amount / 100 });
       } catch {}
 
-      window.location.href = `${API_URL}/checkout/${orderData.order_id}?callback_url=${callbackUrl}`;
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => {
+        const rzp = new (window as any).Razorpay({
+          key: orderData.key_id,
+          order_id: orderData.order_id,
+          amount: orderData.amount,
+          currency: "INR",
+          name: "Under These Stars",
+          description: selectedPlan.label,
+          handler: function (response: any) {
+            // Payment success — start polling
+            setOrderId(orderData.order_id);
+            setLoading(false);
+            pollForCompletion(orderData.order_id);
+          },
+          modal: {
+            ondismiss: function () {
+              try {
+                sessionStorage.removeItem("uts_ph_payment_initiated_pending");
+                posthog.capture("payment_failed", { reason: "user_closed" });
+              } catch {}
+              setLoading(false);
+            },
+          },
+        });
+        rzp.open();
+      };
+      document.body.appendChild(script);
 
     } catch (e: any) {
       setError(e.message || "Something went wrong. Please try again.");
