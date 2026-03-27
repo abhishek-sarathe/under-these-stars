@@ -380,7 +380,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
           border: "1px solid rgba(255,255,255,0.06)",
           fontSize: "13px", color: "rgba(138,175,212,0.5)", lineHeight: 1.6,
         }}>
-          Links also sent to your email · Never expire
+          Links also sent to your email
         </div>
 
         {/* Start fresh */}

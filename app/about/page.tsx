@@ -563,7 +563,7 @@ export default function AboutPage() {
               border: "1px solid rgba(29,158,117,0.2)",
               fontSize: "13px", color: "rgba(138,175,212,0.7)", lineHeight: 1.6,
             }}>
-              Delivered instantly to your email after payment. Download links never expire. You can re-download anytime.
+              Delivered instantly to your email after payment.
             </div>
           </div>
         </motion.div>

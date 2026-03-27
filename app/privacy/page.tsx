@@ -186,7 +186,7 @@ export default function PrivacyPage() {
         <p style={{ ...p, color: "rgba(200,169,110,0.8)" }}>
           Under These Stars<br />
           underthesestars.in<br />
-          official.abhishek.sarathe@gmail.com<br />
+          hello@underthesestars.in<br />
           Response time: within 3 business days
         </p>
 
