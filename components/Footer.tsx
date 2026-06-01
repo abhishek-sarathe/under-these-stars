@@ -37,7 +37,7 @@ const COLUMNS = [
 ];
 
 const CONTACT_EMAIL = "hello@underthesestars.in";
-const CONTACT_PHONE = "+91 00000 00000"; // TODO: replace with your business number
+const CONTACT_PHONE = "+91 83196 16828"; // TODO: replace with your business number
 
 export default function Footer() {
   return (
