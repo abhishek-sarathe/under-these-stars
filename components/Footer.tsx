@@ -1,72 +1,144 @@
 import Link from "next/link";
+import { FaInstagram, FaXTwitter, FaFacebookF, FaYoutube, FaEnvelope } from "react-icons/fa6";
+
+const SOCIALS = [
+  { label: "Instagram", href: "https://www.instagram.com/underthesestars.in/", Icon: FaInstagram },
+  { label: "X",         href: "https://x.com/utsstars",                         Icon: FaXTwitter },
+  { label: "Facebook",  href: "#", /* TODO: add Facebook URL */                 Icon: FaFacebookF },
+  { label: "YouTube",   href: "https://www.youtube.com/@HelloUnderTheseStars",  Icon: FaYoutube },
+];
+
+// Footer navigation columns. Every href here points to a real route or anchor.
+const COLUMNS = [
+  {
+    title: "Explore",
+    links: [
+      { label: "How it works", href: "/#how-it-works" },
+      { label: "Examples",     href: "/#examples" },
+      { label: "Pricing",      href: "/#pricing" },
+      { label: "Create yours", href: "/customize" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About Star Maps", href: "/about" },
+      { label: "Contact",         href: "/contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy Policy",     href: "/privacy" },
+      { label: "Terms of Service",   href: "/terms" },
+      { label: "Refund & Shipping",  href: "/refund" },
+    ],
+  },
+];
+
+const CONTACT_EMAIL = "hello@underthesestars.in";
+const CONTACT_PHONE = "+91 00000 00000"; // TODO: replace with your business number
 
 export default function Footer() {
   return (
     <footer style={{
       background: "#050B14",
-      borderTop: "1px solid rgba(255,255,255,0.05)",
-      padding: "48px 24px",
+      borderTop: "1px solid rgba(255,255,255,0.06)",
+      padding: "64px 24px 32px",
     }}>
-      <div style={{
-        maxWidth: "1080px", margin: "0 auto",
-        display: "flex", flexDirection: "column",
-        alignItems: "center", gap: "24px",
-      }}>
-        {/* Logo */}
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          
+      <style>{`
+        .uts-foot-link { color: rgba(138,175,212,0.5); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+        .uts-foot-link:hover { color: #C8A96E; }
+        .uts-social { color: rgba(138,175,212,0.45); display: flex; transition: color 0.2s, transform 0.2s; }
+        .uts-social:hover { color: #C8A96E; transform: translateY(-2px); }
+        .uts-foot-grid {
+          display: grid;
+          grid-template-columns: 1.6fr 1fr 1fr 1fr;
+          gap: 48px;
+          max-width: 1080px;
+          margin: 0 auto;
+        }
+        @media (max-width: 760px) {
+          .uts-foot-grid { grid-template-columns: 1fr 1fr; gap: 36px 24px; }
+          .uts-foot-brand { grid-column: 1 / -1; }
+        }
+      `}</style>
+
+      <div className="uts-foot-grid">
+        {/* Brand column */}
+        <div className="uts-foot-brand" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           <span style={{
             fontFamily: "var(--font-playfair), Georgia, serif",
-            fontSize: "16px", fontWeight: 600, color: "#C8A96E",
+            fontSize: "20px", fontWeight: 700, color: "#C8A96E",
           }}>
             Under These Stars
           </span>
+          <p style={{
+            fontSize: "14px", lineHeight: 1.7, color: "rgba(138,175,212,0.55)",
+            maxWidth: "320px", margin: 0,
+          }}>
+            Custom star maps of the exact sky from your most meaningful moment —
+            computed from real astronomical data, printed to keep.
+          </p>
+          <div style={{ display: "flex", gap: "18px", alignItems: "center", marginTop: "4px" }}>
+            {SOCIALS.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="uts-social"
+              >
+                <Icon size={19} />
+              </a>
+            ))}
+          </div>
         </div>
 
-        {/* Links */}
-        <div style={{ display: "flex", gap: "32px" }}>
-          {[
-            { label: "About Star Maps", href: "/about" },
-            { label: "Privacy Policy", href: "/privacy" },
-            { label: "Contact", href: "mailto:hello@underthesestars.in" },
-          ].map(l => (
-            <Link key={l.href} href={l.href} style={{
-              fontSize: "13px", color: "rgba(138,175,212,0.4)",
-              textDecoration: "none",
+        {/* Nav columns */}
+        {COLUMNS.map(col => (
+          <div key={col.title} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+            <h3 style={{
+              fontSize: "12px", fontWeight: 700, letterSpacing: "1.5px",
+              textTransform: "uppercase", color: "rgba(138,175,212,0.85)", margin: 0,
             }}>
-              {l.label}
-            </Link>
-          ))}
-        </div>
-        {/* Social Links */}
-        <div style={{ display: "flex", gap: "20px" }}>
-        <a href="https://www.instagram.com/underthesestars.in/" target="_blank" rel="noopener noreferrer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <defs>
-              <radialGradient id="ig" cx="30%" cy="107%" r="150%">
-                <stop offset="0%" stopColor="#ffd600"/>
-                <stop offset="50%" stopColor="#ff0069"/>
-                <stop offset="100%" stopColor="#d300c4"/>
-              </radialGradient>
-            </defs>
-            <rect x="2" y="2" width="20" height="20" rx="6" ry="6" fill="url(#ig)"/>
-            <circle cx="12" cy="12" r="4.5" stroke="white" strokeWidth="1.8" fill="none"/>
-            <circle cx="17.5" cy="6.5" r="1.2" fill="white"/>
-          </svg>
-        </a>
+              {col.title}
+            </h3>
+            {col.links.map(l => (
+              <Link key={l.href} href={l.href} className="uts-foot-link">
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        ))}
+      </div>
 
-        <a href="https://x.com/utsstars" target="_blank" rel="noopener noreferrer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="white" opacity="0.4">
-            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.912-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-          </svg>
+      {/* Contact strip */}
+      <div style={{
+        maxWidth: "1080px", margin: "48px auto 0", paddingTop: "28px",
+        borderTop: "1px solid rgba(255,255,255,0.06)",
+        display: "flex", flexWrap: "wrap", gap: "12px 32px", alignItems: "center",
+      }}>
+        <a href={`mailto:${CONTACT_EMAIL}`} className="uts-foot-link"
+           style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <FaEnvelope size={14} /> {CONTACT_EMAIL}
+        </a>
+        <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`} className="uts-foot-link">
+          {CONTACT_PHONE}
         </a>
       </div>
 
-        {/* Copyright */}
-        <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.25)" }}>
+      {/* Copyright bar */}
+      <div style={{
+        maxWidth: "1080px", margin: "28px auto 0", paddingTop: "24px",
+        borderTop: "1px solid rgba(255,255,255,0.06)",
+        display: "flex", flexDirection: "column", alignItems: "center", gap: "6px",
+      }}>
+        <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.3)", margin: 0 }}>
           © {new Date().getFullYear()} Under These Stars. All rights reserved.
         </p>
-        <p style={{ fontSize: "11px", color: "rgba(138,175,212,0.12)", marginTop: "-16px" }}>
+        <p style={{ fontSize: "11px", color: "rgba(138,175,212,0.15)", margin: 0 }}>
           Made on Earth. Data from space.
         </p>
       </div>
