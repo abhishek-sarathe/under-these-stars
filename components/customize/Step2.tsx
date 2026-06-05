@@ -401,6 +401,7 @@ function CustomizationPanel({
   const occFontKey     = `occasionFont_${suffix}`     as any;
   const starDensityKey = `starDensity_${suffix}`      as any;
   const showConstKey   = `showConstellations_${suffix}` as any;
+  const showHaloKey    = `showHalo_${suffix}`           as any;
   const showConstLabelsKey = `showConstellationLabels_${suffix}` as any;
   const starSizeKey    = `starSize_${suffix}`         as any;
   const planetSizeKey  = `planetSize_${suffix}`       as any;
@@ -452,6 +453,8 @@ function CustomizationPanel({
 
         <Toggle label="Constellation lines" value={(data as any)[showConstKey] ?? true} onChange={v => update({ [showConstKey]: v } as any)} />
         <Toggle label="Constellation labels" value={(data as any)[showConstLabelsKey] ?? true} onChange={v => update({ [showConstLabelsKey]: v } as any)} />
+        <Toggle label="Backlit halo" value={(data as any)[showHaloKey] ?? true} onChange={v => update({ [showHaloKey]: v } as any)}
+          note="Soft glow behind the sky" />
 
         <div>
           <label style={{ ...labelStyle, marginBottom: "8px" }}>Location format</label>
@@ -624,6 +627,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
           [`star_density_${s}`]   : get("starDensity", mt) ?? (mt === "fullsky" ? 30 : 50),
           [`show_constellations_${s}`]       : get("showConstellations", mt) ?? true,
           [`show_constellation_labels_${s}`] : get("showConstellationLabels", mt) ?? true,
+          [`show_halo_${s}`]                 : get("showHalo", mt) ?? true,
           [`star_size_${s}`]          : get("starSize", mt)         ?? 50,
           [`planet_size_${s}`]        : get("planetSize", mt)       ?? 50,
           [`sun_size_${s}`]           : get("sunSize", mt)          ?? 50,
@@ -769,6 +773,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
           [`star_density_${s}`]        : get("starDensity")        ?? (mt === "fullsky" ? 30 : 50),
           [`show_constellations_${s}`]       : get("showConstellations")      ?? true,
           [`show_constellation_labels_${s}`] : get("showConstellationLabels") ?? true,
+          [`show_halo_${s}`]                 : get("showHalo") ?? true,
           [`star_size_${s}`]           : get("starSize")           ?? 50,
           [`planet_size_${s}`]         : get("planetSize")         ?? 50,
           [`sun_size_${s}`]            : get("sunSize")            ?? 50,
