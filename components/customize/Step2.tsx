@@ -1149,7 +1149,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
                         transition: "all 0.2s",
                       }}
                     >
-                      {loading ? "Regenerating..." : "↺ Regenerate preview"}
+                      {loading ? "Regenerating..." : "↺ Regenerate title"}
                     </button>
                   </div>
                 );
