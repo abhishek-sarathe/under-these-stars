@@ -134,7 +134,7 @@ export default function ReviewForm({ orderId, initialRating = 0, onDone }: Revie
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="Name to display (optional, e.g. Sangeeta D.)"
+              placeholder="Name to display (optional, e.g. Abhishek)"
               maxLength={80}
               style={{
                 width: "100%", boxSizing: "border-box", marginTop: "10px",
