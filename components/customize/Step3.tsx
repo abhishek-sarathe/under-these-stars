@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import type { MapFormData } from "./CustomizeFlow";
 import posthog from "posthog-js";
+import ReviewForm from "@/components/ReviewForm";
 
 type Props = {
   data: MapFormData;
@@ -373,6 +374,11 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
             );
           })}
         </div>
+        {orderId && (
+          <div style={{ marginTop: "32px" }}>
+            <ReviewForm orderId={orderId} />
+          </div>
+        )}
 
         <div style={{
           padding: "16px 20px", borderRadius: "10px",
