@@ -516,6 +516,26 @@ function CustomizationPanel({
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
+// Retries a preview request when the server is busy (503 = render queue full).
+// A queued-out preview waits briefly and tries again, so the user sees their
+// preview a moment later instead of an error.
+async function fetchPreviewWithRetry(
+  url: string,
+  options: RequestInit,
+  maxRetries = 2,
+): Promise<Response> {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const resp = await fetch(url, options);
+    if (resp.status === 503 && attempt < maxRetries) {
+      await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));  // 1.5s, then 3s
+      continue;
+    }
+    return resp;
+  }
+  // unreachable, but satisfies TypeScript
+  return fetch(url, options);
+}
+
 export default function Step2({ data, update, onBack, onNext }: Props) {
   const [mapTab, setMapTab] = useState<"zenith" | "fullsky">("zenith");
   const [generated, setGenerated]               = useState(false);
@@ -642,7 +662,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
         });
       }
 
-      const resp = await fetch(`${API_URL}/api/v1/preview`, {
+      const resp = await fetchPreviewWithRetry(`${API_URL}/api/v1/preview`, {
         method : "POST",
         headers: { "Content-Type": "application/json" },
         body   : JSON.stringify({
@@ -745,7 +765,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
         update({ titleOption: "AI", customTitle: "" });
       }
 
-      const resp = await fetch(`${API_URL}/api/v1/preview`, {
+      const resp = await fetchPreviewWithRetry(`${API_URL}/api/v1/preview`, {
         method : "POST",
         headers: { "Content-Type": "application/json" },
         body   : JSON.stringify({
