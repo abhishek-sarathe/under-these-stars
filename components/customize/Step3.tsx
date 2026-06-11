@@ -607,6 +607,20 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
           {loading ? "Creating your order..." : `Pay ₹${finalPrice} & Download`}
         </motion.button>
 
+        {/* Clickwrap consent */}
+        <p style={{
+          fontSize: "12px", color: "rgba(138,175,212,0.5)",
+          textAlign: "center", lineHeight: 1.6, margin: 0,
+        }}>
+          By clicking Pay, you agree to our{" "}
+          <a href="/terms" target="_blank" rel="noopener noreferrer"
+             style={{ color: "#C8A96E", textDecoration: "none" }}>Terms</a>{" "}
+          and{" "}
+          <a href="/privacy" target="_blank" rel="noopener noreferrer"
+             style={{ color: "#C8A96E", textDecoration: "none" }}>Privacy Policy</a>,
+          including how we use the details you entered to create your poster.
+        </p>
+
         {/* Trust strip */}
         <div style={{
           display: "flex", justifyContent: "center", gap: "20px", flexWrap: "wrap",

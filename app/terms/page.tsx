@@ -52,6 +52,12 @@ export default function TermsPage() {
           map is generated based on exactly what you enter.
         </p>
         <p style={p}>
+          By clicking <strong style={{ color: "white" }}>Pay</strong> to place your order, you
+          agree to these Terms and to our{" "}
+          <Link href="/privacy" style={link}>Privacy Policy</Link>, including how we process the
+          details you provide to create and deliver your star map.
+        </p>
+        <p style={p}>
           All prices are shown in Indian Rupees (INR). Payment is processed securely by
           Razorpay. We never see or store your card, UPI, or bank details.
         </p>
