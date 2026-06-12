@@ -105,8 +105,24 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
                 d?.razorpayPaymentId ||
                 null;
 
+              // pollForCompletion doesn't share handlePay's `get`, so read directly.
+              const field = (key: string, mt: "zenith" | "fullsky") => {
+                const suffixed = (data as any)[`${key}_${mt}`];
+                return suffixed !== undefined ? suffixed : (data as any)[key];
+              };
+              const primaryTheme =
+                plan === "fullsky"
+                  ? (field("theme", "fullsky") || "Dark Navy")
+                  : (field("theme", "zenith") || field("theme", "fullsky") || "Dark Navy");
+              const hasMessage = Boolean(field("wishingText", "zenith") || field("wishingText", "fullsky"));
+
               posthog.capture("payment_success", {
                 payment_id: paymentId,
+                plan,
+                amount: finalPrice,
+                theme: primaryTheme,
+                has_message: hasMessage,
+                coupon_applied: couponApplied,
               });
             }
           } catch {}
@@ -179,6 +195,12 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
     if (!email1.includes("@") || !email1.split("@")[1]?.includes(".")) {
       setError("Please enter a valid email address."); return;
     }
+    // Tie this anonymous browsing session to the customer's email.
+    // PostHog merges all prior anonymous events into this identified person.
+    try {
+      const customerEmail = email1.trim().toLowerCase();
+      posthog.identify(customerEmail, { email: customerEmail });
+    } catch {}
 
     setLoading(true);
     try {
@@ -266,9 +288,23 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
       // } catch {}
 
       // window.location.href = `${API_URL}/checkout/${orderData.order_id}?callback_url=${callbackUrl}`;
+      // Product context on the money event → dashboard can break
+      // conversion & revenue down by plan / theme / coupon / message.
+      const primaryTheme =
+        plan === "fullsky"
+          ? (get("theme", "fullsky") || "Dark Navy")
+          : (get("theme", "zenith") || get("theme", "fullsky") || "Dark Navy");
+      const hasMessage = Boolean(get("wishingText", "zenith") || get("wishingText", "fullsky"));
+
       try {
         sessionStorage.setItem("uts_ph_payment_initiated_pending", "true");
-        posthog.capture("payment_initiated", { amount: orderData.amount / 100 });
+        posthog.capture("payment_initiated", {
+          amount: orderData.amount / 100,
+          plan,
+          theme: primaryTheme,
+          has_message: hasMessage,
+          coupon_applied: couponApplied,
+        });
       } catch {}
 
       const script = document.createElement("script");

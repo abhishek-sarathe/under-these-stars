@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
+import posthog from "posthog-js";
 
 const plans = [
   {
@@ -212,6 +213,7 @@ export default function Pricing() {
               {/* CTA */}
               <Link
                 href={`/customize?plan=${plan.id}`}
+                onClick={() => posthog.capture("cta_clicked", { location: "pricing", plan: plan.id })}
                 style={{
                   display: "block",
                   textAlign: "center",

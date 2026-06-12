@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import posthog from "posthog-js";
 
 const posters = [
   {
@@ -161,7 +162,7 @@ export default function Gallery() {
           }}>
             Every map is unique — computed for your exact date, time, and location.
           </p>
-          <Link href="/customize" style={{
+          <Link href="/customize" onClick={() => posthog.capture("cta_clicked", { location: "gallery" })} style={{
             display: "inline-flex",
             alignItems: "center",
             gap: "10px",

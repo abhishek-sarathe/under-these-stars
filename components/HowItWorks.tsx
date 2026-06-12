@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
+import posthog from "posthog-js";
 
 const steps = [
   {
@@ -130,7 +131,7 @@ export default function HowItWorks() {
           transition={{ duration: 0.5, delay: 0.4 }}
           style={{ textAlign: "center", marginTop: "56px" }}
         >
-          <Link href="/customize" style={{
+          <Link href="/customize" onClick={() => posthog.capture("cta_clicked", { location: "howitworks" })} style={{
             display: "inline-block",
             padding: "15px 36px",
             background: "transparent",

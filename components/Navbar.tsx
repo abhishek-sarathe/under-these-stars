@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import posthog from "posthog-js";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -74,7 +75,7 @@ export default function Navbar() {
             style={{ fontSize: "14px", color: "rgba(138,175,212,0.8)",
               textDecoration: "none", whiteSpace: "nowrap" }}
           >How it works</Link>
-          <Link href="/customize" style={{
+          <Link href="/customize" onClick={() => posthog.capture("cta_clicked", { location: "navbar" })} style={{
             fontSize: "14px", fontWeight: 600,
             padding: "9px 16px",
             background: "#C8A96E", color: "#080E1A",
@@ -89,7 +90,7 @@ export default function Navbar() {
         <div className="nav-mobile-right" style={{
           display: "none", alignItems: "center", gap: "10px",
         }}>
-          <Link href="/customize" style={{
+          <Link href="/customize" onClick={() => posthog.capture("cta_clicked", { location: "navbar" })} style={{
             fontSize: "13px", fontWeight: 600,
             padding: "8px 14px",
             background: "#C8A96E", color: "#080E1A",

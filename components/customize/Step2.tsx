@@ -348,7 +348,7 @@ function Tier1Panel({ suffix, data, update, titles, occasion }: {
         </label>
         <input
           style={inputStyle}
-          placeholder='e.g. "Happy Birthday Priya!" — AI writes one if blank'
+          placeholder='e.g. "Happy Birthday!" — AI writes one if blank'
           value={wishingText}
           onChange={e => {
             const next = e.target.value;
@@ -595,15 +595,25 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
   const handleGenerate = async () => {
     setGenerating(true);
     setError("");
+    // One place to record every preview failure the customer actually sees.
+    const captureFailure = (reason: string, error_type: string, status: number | null = null) => {
+      try {
+        posthog.capture("preview_failed", { reason, error_type, status, plan: data.mapType });
+      } catch {}
+    };
     try {
       // Guard — coordinates required
       if (!data.lat || !data.lon) {
-        setError("Please go back and select a city from the dropdown suggestions.");
+        const msg = "Please go back and select a city from the dropdown suggestions.";
+        setError(msg);
+        captureFailure(msg, "validation");
         setGenerating(false);
         return;
       }
       if (!data.date) {
-        setError("Please go back and select a complete date.");
+        const msg = "Please go back and select a complete date.";
+        setError(msg);
+        captureFailure(msg, "validation");
         setGenerating(false);
         return;
       }
@@ -683,7 +693,9 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
 
       if (!resp.ok) {
         const err = await resp.json().catch(() => ({}));
-        throw new Error(err.detail || "Preview generation failed.");
+        const e: any = new Error(err.detail || "Preview generation failed.");
+        e.status = resp.status;
+        throw e;
       }
 
       const result = await resp.json();
@@ -735,12 +747,27 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
           posthog.capture("preview_generated", {
             theme: selectedTheme,
             has_message: hasUserMessage,
+            plan: data.mapType,
           });
         }
       } catch {}
 
     } catch (e: any) {
-      setError(e.message || "Preview failed. Please try again.");
+      const message = e?.message || "Preview failed. Please try again.";
+      setError(message);
+
+      const status: number | null = typeof e?.status === "number" ? e.status : null;
+      const isNetwork =
+        status === null &&
+        (e instanceof TypeError || /fetch|network|load failed|connection/i.test(message));
+      const error_type =
+        isNetwork                          ? "network"      // couldn't reach backend ("Failed to fetch")
+        : status === 503                   ? "queue_full"   // render queue full after retries exhausted
+        : status !== null && status >= 500 ? "server_error"
+        : status !== null && status >= 400 ? "client_error"
+        : "unknown";
+
+      captureFailure(message, error_type, status);
     } finally {
       setGenerating(false);
     }
