@@ -38,6 +38,12 @@ export default function PostHogProvider({ children }: Props) {
       capture_pageleave: true,
       // Keep this app's events explicit; avoid automatic capture.
       autocapture: false,
+      // Session replay privacy: input values are masked in the browser (the PII
+      // never reaches PostHog). Elements with class "ph-no-capture" are excluded
+      // entirely — used on the rendered poster + dedication in Step 2.
+      session_recording: {
+        maskAllInputs: true,
+      },
     });
 
     let isInternal = false;

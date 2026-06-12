@@ -1075,7 +1075,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
                 Your poster preview
               </p>
 
-              <div className="preview-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+              <div className="preview-grid ph-no-capture" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                 {/* Poster 1 — always shown */}
                 <div style={{
                   position: "relative", borderRadius: "12px", overflow: "hidden",
@@ -1166,7 +1166,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
                 const loading = regenLoading[mt];
                 if (!title && !wishing) return null;
                 return (
-                  <div key={mt} style={{
+                  <div key={mt} className="ph-no-capture" style={{
                     padding: "16px 18px", borderRadius: "12px",
                     background: "rgba(200,169,110,0.05)",
                     border: "1px solid rgba(200,169,110,0.15)",
