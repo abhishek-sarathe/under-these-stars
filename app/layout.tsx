@@ -17,11 +17,11 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL("https://underthesestars.in"),
   title: {
-    default: "Under These Stars — Personalised Star Map Posters from ₹99",
+    default: "Under These Stars — Personalised Star Map Posters",
     template: "%s · Under These Stars",
   },
   description:
-    "Custom star map posters of the exact night sky from your special date & place. Computed from real NASA DE440 + Hipparcos data. Instant print-ready PNG + PDF. From ₹99.",
+    "Custom star map posters of the exact night sky from your special date & place. Computed from real NASA DE440 + Hipparcos data. Instant, print-ready PNG + PDF delivered to your inbox.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     siteName: "Under These Stars",
     title: "Personalised Star Map Posters — The Exact Sky from Your Moment",
     description:
-      "Real astronomical data, not clip-art. Your night sky as a print-ready poster. Instant PNG + PDF from ₹99.",
+      "Real astronomical data, not clip-art. Your night sky as a print-ready poster, delivered to your inbox in minutes.",
     locale: "en_IN",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Under These Stars personalised star map poster" }],
   },
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@utsstars",
     title: "Personalised Star Map Posters — Under These Stars",
-    description: "Your exact night sky, computed from real NASA data. From ₹99, instant download.",
+    description: "Your exact night sky, computed from real NASA data. Instant, print-ready download.",
     images: ["/og-image.png"],
   },
   robots: { index: true, follow: true },
