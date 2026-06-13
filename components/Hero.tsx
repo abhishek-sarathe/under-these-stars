@@ -29,9 +29,10 @@ const OCCASIONS = [
 export default function Hero() {
   const [mounted, setMounted] = useState(false);
   const [occasionIdx, setOccasionIdx] = useState(0);
-
+  const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
     setMounted(true);
+    setIsMobile(window.innerWidth < 640);
     const interval = setInterval(() => {
       setOccasionIdx(i => (i + 1) % OCCASIONS.length);
     }, 2800);
@@ -46,7 +47,6 @@ export default function Hero() {
     const w = window as any;
     const alreadyTracked = w.__hookTracked || sessionStorage.getItem(sessionKey) === "true";
     if (alreadyTracked) return;
-
     const captureOnce = (trigger: string) => {
       const w2 = window as any;
       if (w2.__hookTracked) return;
@@ -75,7 +75,7 @@ export default function Hero() {
   return (
     <section className="hero-section" style={{
       position: "relative",
-      minHeight: "100vh",
+      minHeight: "100svh",
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
@@ -88,7 +88,7 @@ export default function Hero() {
 
       {mounted && (
         <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-          {STARS.map(s => (
+          {STARS.slice(0, isMobile ? 45 : 120).map(s => (
             <motion.div key={s.id}
               style={{
                 position: "absolute", borderRadius: "50%", background: "white",
@@ -114,19 +114,20 @@ export default function Hero() {
         transition={{ duration: 0.9, ease: "easeOut" }}
         style={{ position: "relative", zIndex: 10, maxWidth: "760px", width: "100%" }}
       >
-        <motion.p
+        <motion.h1
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
           style={{
             color: "#C8A96E", fontSize: "12px", fontWeight: 700,
-            letterSpacing: "5px", textTransform: "uppercase", marginBottom: "24px",
+            letterSpacing: "3px", textTransform: "uppercase",
+            margin: "0 0 24px", lineHeight: 1.5,
           }}
         >
-          The perfect gift for someone special
-        </motion.p>
+          Personalised Star Map Posters for someone special
+        </motion.h1>
 
-        <h1 style={{
+        <h2 style={{
           fontFamily: "var(--font-playfair), Georgia, serif",
           fontWeight: 700, lineHeight: 1.15, color: "white",
           marginBottom: "20px", letterSpacing: "-0.5px",
@@ -134,7 +135,7 @@ export default function Hero() {
           <span style={{
             display: "block",
             fontSize: "clamp(28px, 4.5vw, 58px)",
-            whiteSpace: "nowrap",
+            //whiteSpace: "nowrap",
             marginBottom: "8px",
           }}>
             The universe, the night
@@ -161,7 +162,7 @@ export default function Hero() {
               </motion.span>
             ) : OCCASIONS[0]}
           </span>
-        </h1>
+        </h2>
 
         <p style={{
           fontSize: "clamp(16px, 2vw, 19px)", lineHeight: 1.7,
