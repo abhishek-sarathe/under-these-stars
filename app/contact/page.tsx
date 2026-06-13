@@ -2,8 +2,9 @@ import Link from "next/link";
 import { FaInstagram, FaXTwitter, FaFacebookF, FaYoutube, FaEnvelope, FaPhone, FaClock } from "react-icons/fa6";
 
 export const metadata = {
-  title: "Contact | Under These Stars",
+  title: "Contact",
   description: "Get in touch with Under These Stars — questions about your order, custom star maps, or support.",
+  alternates: { canonical: "/contact" },
 };
 
 const CONTACT_EMAIL = "hello@underthesestars.in";

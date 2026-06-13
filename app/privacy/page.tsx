@@ -1,8 +1,9 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy | Under These Stars",
+  title: "Privacy Policy",
   description: "Privacy policy for underthesestars.in — what data we collect, why, and how we handle it.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {

@@ -1,8 +1,9 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Refund & Shipping Policy | Under These Stars",
+  title: "Refund & Shipping",
   description: "How delivery works and our refund policy for custom star maps from Under These Stars.",
+  alternates: { canonical: "/refund" },
 };
 
 const CONTACT_EMAIL = "hello@underthesestars.in";

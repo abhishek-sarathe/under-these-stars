@@ -1,8 +1,9 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Terms of Service | Under These Stars",
+  title: "Terms of Service",
   description: "The terms and conditions for using Under These Stars and ordering custom star maps.",
+  alternates: { canonical: "/terms" },
 };
 
 const CONTACT_EMAIL = "hello@underthesestars.in";
