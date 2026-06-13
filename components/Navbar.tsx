@@ -146,8 +146,9 @@ export default function Navbar() {
             {[
               { label: "About Star Maps", href: "/about" },
               { label: "How it works", href: "/#how-it-works" },
+              { label: "FAQ", href: "/#faq" },
               { label: "Privacy Policy", href: "/privacy" },
-            ].map((item, i) => (
+            ].map((item, i, arr) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -158,7 +159,7 @@ export default function Navbar() {
                   fontSize: "16px",
                   color: "rgba(138,175,212,0.85)",
                   textDecoration: "none",
-                  borderBottom: i < 2 ? "1px solid rgba(255,255,255,0.05)" : "none",
+                  borderBottom: i < arr.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none",
                 }}
               >
                 {item.label}

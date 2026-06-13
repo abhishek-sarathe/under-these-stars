@@ -3,6 +3,7 @@ import Gallery from "@/components/Gallery";
 import HowItWorks from "@/components/HowItWorks";
 import Pricing from "@/components/Pricing";
 import Footer from "@/components/Footer";
+import FAQ from "@/components/FAQ";
 
 export default function Home() {
   return (
@@ -11,6 +12,7 @@ export default function Home() {
       <Gallery />
       <HowItWorks />
       <Pricing />
+      <FAQ />
       <Footer />
     </main>
   );
