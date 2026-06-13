@@ -144,7 +144,7 @@ export default function Hero() {
           <span className="hero-rotating-text" style={{
             display: "block",
             fontSize: "clamp(36px, 6vw, 72px)",
-            minHeight: "180px",
+            minHeight: "2.4em", 
             overflow: "visible",
             color: "#C8A96E",
             fontStyle: "italic",
@@ -212,9 +212,6 @@ export default function Hero() {
 
       <style>{`
         @media (max-width: 640px) {
-          .hero-rotating-text {
-            min-height: 120px !important;
-          }
           .hero-section {
             padding-top: 24px !important;
           }
