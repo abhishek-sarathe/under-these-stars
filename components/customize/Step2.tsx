@@ -448,7 +448,7 @@ function CustomizationPanel({
           <ColorPicker label="Constellation line color" value={(data as any)[constColorKey] || tc.constellation} onChange={v => update({ [constColorKey]: v } as any)} />
         </div>
 
-        <SliderField label="Star density" value={(data as any)[starDensityKey] ?? (suffix === "fullsky" ? 30 : 50)}
+        <SliderField label="Star density" value={(data as any)[starDensityKey] ?? 50}
           min={0} max={100} step={5} onChange={v => update({ [starDensityKey]: v } as any)} formatLabel={v => v + "%"} />
 
         <Toggle label="Constellation lines" value={(data as any)[showConstKey] ?? true} onChange={v => update({ [showConstKey]: v } as any)} />
@@ -654,7 +654,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
           [`occasion_color_${s}`] : get("occasionColor", mt),
           [`bg_color_${s}`]       : get("bgColor", mt),
           [`const_color_${s}`]    : get("constColor", mt),
-          [`star_density_${s}`]   : get("starDensity", mt) ?? (mt === "fullsky" ? 30 : 50),
+          [`star_density_${s}`]   : get("starDensity", mt) ?? 50,
           [`show_constellations_${s}`]       : get("showConstellations", mt) ?? true,
           [`show_constellation_labels_${s}`] : get("showConstellationLabels", mt) ?? true,
           [`show_halo_${s}`]                 : get("showHalo", mt) ?? true,
@@ -817,7 +817,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
           [`occasion_color_${s}`]      : get("occasionColor"),
           [`bg_color_${s}`]            : get("bgColor"),
           [`const_color_${s}`]         : get("constColor"),
-          [`star_density_${s}`]        : get("starDensity")        ?? (mt === "fullsky" ? 30 : 50),
+          [`star_density_${s}`]        : get("starDensity")        ?? 50,
           [`show_constellations_${s}`]       : get("showConstellations")      ?? true,
           [`show_constellation_labels_${s}`] : get("showConstellationLabels") ?? true,
           [`show_halo_${s}`]                 : get("showHalo") ?? true,

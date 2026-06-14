@@ -16,7 +16,7 @@ const steps = [
     number: "02",
     icon: "🔭",
     title: "We map the sky",
-    description: "4,995 real stars. 57 constellations. Exact positions from the Hipparcos catalog.",
+    description: "4,995 real stars. 88 constellations. Exact positions from the Hipparcos catalog.",
     aside: "No, we didn't paint this by hand. Though that would've been impressive.",
   },
   {

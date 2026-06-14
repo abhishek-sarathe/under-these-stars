@@ -9,7 +9,7 @@ const FAQS = [
   },
   {
     q: "How accurate are your star maps?",
-    a: "Every map is computed from NASA's DE440 planetary ephemeris and the Hipparcos star catalogue — the same datasets professional astronomers use — placing 4,995 real stars and 57 constellations at their true positions for your exact moment. You can verify any map against free planetarium software. Most star maps sold online scatter stars decoratively; ours are a real calculation.",
+    a: "Every map is computed from NASA's DE440 planetary ephemeris and the Hipparcos star catalogue — the same datasets professional astronomers use — placing 4,995 real stars and 88 constellations at their true positions for your exact moment. You can verify any map against free planetarium software. Most star maps sold online scatter stars decoratively; ours are a real calculation.",
   },
   {
     q: "Do I get a physical print or a digital file?",

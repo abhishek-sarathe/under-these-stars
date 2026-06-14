@@ -139,7 +139,7 @@ export default function AboutContent() {
               Lines &amp; white labels
             </p>
             <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.4 }}>
-              57 constellation patterns — Orion, Ursa Major, Cassiopeia...
+              88 constellation patterns — Orion, Ursa Major, Cassiopeia...
             </p>
           </div>
 
@@ -190,7 +190,7 @@ export default function AboutContent() {
           {[
             { color: "#C8A96E", label: "AI-generated title", desc: "Poetic & personal" },
             { color: "#90EE90", label: "Green = Named stars", desc: "Sirius, Polaris, Betelgeuse" },
-            { color: "#E8A882", label: "Lines = Constellations", desc: "57 patterns mapped" },
+            { color: "#E8A882", label: "Lines = Constellations", desc: "88 patterns mapped" },
             { color: "#8AAFD4", label: "Place · Date · Time", desc: "Your exact moment" },
             { color: "#F4A460", label: "Dedication text", desc: "AI or your own message" },
           ].map((item, i) => (
@@ -394,7 +394,7 @@ export default function AboutContent() {
           }}>
             {[
               { num: "4,995", label: "Real stars plotted" },
-              { num: "57", label: "Constellations mapped" },
+              { num: "88", label: "Constellations mapped" },
               { num: "7", label: "Planets + Sun & Moon" },
               { num: "300", label: "DPI print resolution" },
             ].map((item, i) => (
@@ -440,7 +440,7 @@ export default function AboutContent() {
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {[
             { icon: "⟋", title: "Constellations", color: "#E8A882",
-              desc: "Constellations are patterns of stars named by ancient astronomers — Orion, Ursa Major, Scorpius. The 57 most recognisable ones are drawn with connecting lines and curved labels. These patterns guided navigators and poets for thousands of years. You can toggle lines and labels independently." },
+              desc: "Constellations are patterns of stars named by ancient astronomers — Orion, Ursa Major, Scorpius. The 88 most recognisable ones are drawn with connecting lines and curved labels. These patterns guided navigators and poets for thousands of years. You can toggle lines and labels independently." },
             { icon: "★", title: "Named stars", color: "#90EE90",
               desc: "About 30 famous stars get special treatment — Sirius (the brightest), Polaris (the North Star), Betelgeuse, Vega, Arcturus. They appear with a subtle spectral glow matching their real colour (blue for hot stars, red for cool ones) and a green label." },
             { icon: "☀", title: "Sun, Moon & Planets", color: "#FFF176",
