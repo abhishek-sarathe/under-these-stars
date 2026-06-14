@@ -444,7 +444,7 @@ export default function AboutContent() {
             { icon: "★", title: "Named stars", color: "#90EE90",
               desc: "About 30 famous stars get special treatment — Sirius (the brightest), Polaris (the North Star), Betelgeuse, Vega, Arcturus. They appear with a subtle spectral glow matching their real colour (blue for hot stars, red for cool ones) and a green label." },
             { icon: "☀", title: "Sun, Moon & Planets", color: "#FFF176",
-              desc: "Mercury, Venus, Mars, Jupiter and Saturn are at their exact positions, colour-coded by their real hues. The Sun appears as a glowing disc — even in daytime (because the universe doesn't care what time it is). The Moon shows its correct phase for your date." },
+              desc: "Mercury, Venus, Mars, Jupiter and Saturn are at their exact positions, colour-coded by their real hues. The Sun appears as a glowing disc — even in daytime (because the universe doesn't care what time it is). The Moon is drawn in its exact phase for your date — the same crescent, half, or full moon that hung over you that night." },
             { icon: "◎", title: "Horizon & directions", color: "#19DBDE",
               desc: "On the All Stars map, a horizon ellipse separates visible sky from stars below it. N/S/E/W labels mark compass directions. Stars crossing the horizon are labelled as rising or setting in yellow-green." },
           ].map((item, i) => (
