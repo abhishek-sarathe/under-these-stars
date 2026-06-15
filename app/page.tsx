@@ -4,7 +4,10 @@ import HowItWorks from "@/components/HowItWorks";
 import Pricing from "@/components/Pricing";
 import Footer from "@/components/Footer";
 import FAQ from "@/components/FAQ";
-import Reviews from "@/components/Reviews";
+import Reviews, { REVIEWS } from "@/components/Reviews";
+
+const reviewCount = REVIEWS.length;
+const ratingValue = (REVIEWS.reduce((s, r) => s + r.rating, 0) / reviewCount).toFixed(1);
 
 export default function Home() {
   return (
@@ -18,25 +21,17 @@ export default function Home() {
   image: "https://underthesestars.in/og-image.png",
   aggregateRating: {
     "@type": "AggregateRating",
-    ratingValue: "4.7",
-    reviewCount: "3",
+    ratingValue,
+    reviewCount: String(reviewCount),
     bestRating: "5",
     worstRating: "1",
   },
-  review: [
-    {
-      "@type": "Review",
-      author: { "@type": "Person", name: "Neha" },
-      reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
-      reviewBody: "This was for the night we first met. Seeing the exact location and time on the poster made it feel like our story.",
-    },
-    {
-      "@type": "Review",
-      author: { "@type": "Person", name: "Sudipta" },
-      reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
-      reviewBody: "Made one for our anniversary and it looked way better than I expected. The map felt very personal, especially with the date and place printed below.",
-    },
-  ],
+  review: REVIEWS.filter(r => r.name).map(r => ({
+    "@type": "Review",
+    author: { "@type": "Person", name: r.name },
+    reviewRating: { "@type": "Rating", ratingValue: String(r.rating), bestRating: "5" },
+    reviewBody: r.text,
+  })),
 }) }} />
       <Hero />
       <Gallery />
