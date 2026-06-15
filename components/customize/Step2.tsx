@@ -42,12 +42,12 @@ const MAP_TYPES = [
 
 // Themes match src/config.py THEMES exactly — same names, same order
 const THEMES = [
-  { id: "Dark Navy",      bg: "#0B1426", stars: "#FFFFFF",  lines: "#C8C3C0" },
-  { id: "Midnight Black", bg: "#000000", stars: "#FFFFFF",  lines: "#CC8866" },
-  { id: "Sepia",          bg: "#2C1810", stars: "#FFE4C4",  lines: "#D4956A" },
-  { id: "Vintage",        bg: "#1A1A2E", stars: "#FFD700",  lines: "#B8860B" },
-  { id: "Light",          bg: "#F5F0E8", stars: "#2C2C2C",  lines: "#8B6914" },
-  { id: "Burgundy",       bg: "#1A0008", stars: "#FFE8EE",  lines: "#C2185B" },
+  { id: "Dark Navy",      bg: "#0B1426", stars: "#FFFFFF",  lines: "#C8C3C0", thumb: "/themes/dark-navy.png" },
+  { id: "Midnight Black", bg: "#000000", stars: "#FFFFFF",  lines: "#CC8866", thumb: "/themes/midnight-black.png" },
+  { id: "Sepia",          bg: "#2C1810", stars: "#FFE4C4",  lines: "#D4956A", thumb: "/themes/sepia.png" },
+  { id: "Vintage",        bg: "#1A1A2E", stars: "#FFD700",  lines: "#B8860B", thumb: "/themes/vintage.png" },
+  { id: "Light",          bg: "#F5F0E8", stars: "#2C2C2C",  lines: "#8B6914", thumb: "/themes/light.png" },
+  { id: "Burgundy",       bg: "#1A0008", stars: "#FFE8EE",  lines: "#C2185B", thumb: "/themes/burgundy.png" },
 ];
 
 // Theme default colors for Tier 2 color pickers — mirrors src/config.py THEMES
@@ -253,16 +253,12 @@ function Tier1Panel({ suffix, data, update, titles, occasion }: {
                 transition: "all 0.2s",
               }}>
               <div style={{
-                width: "40px", height: "40px", borderRadius: "50%",
-                border: `1px solid ${t.lines}50`, position: "relative", overflow: "hidden",
+                width: "100%", aspectRatio: "3 / 4", borderRadius: "8px",
+                overflow: "hidden", background: t.bg,
+                border: `1px solid ${t.lines}40`,
               }}>
-                {[[30,20],[15,30],[25,35],[35,28],[20,15],[32,38],[12,22],[38,15]].map(([x,y],i) => (
-                  <div key={i} style={{
-                    position: "absolute", borderRadius: "50%", background: t.stars,
-                    width: i<3?"2px":"1.5px", height: i<3?"2px":"1.5px",
-                    left: x+"%", top: y+"%", opacity: 0.8,
-                  }} />
-                ))}
+                <img src={t.thumb} alt=""
+                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
               </div>
               <span style={{
                 fontSize: "10px", fontWeight: theme === t.id ? 700 : 500,
