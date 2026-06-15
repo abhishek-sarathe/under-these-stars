@@ -42,12 +42,18 @@ const MAP_TYPES = [
 
 // Themes match src/config.py THEMES exactly — same names, same order
 const THEMES = [
-  { id: "Dark Navy",      bg: "#0B1426", stars: "#FFFFFF",  lines: "#C8C3C0", thumb: "/themes/dark-navy.png" },
-  { id: "Midnight Black", bg: "#000000", stars: "#FFFFFF",  lines: "#CC8866", thumb: "/themes/midnight-black.png" },
-  { id: "Sepia",          bg: "#2C1810", stars: "#FFE4C4",  lines: "#D4956A", thumb: "/themes/sepia.png" },
-  { id: "Vintage",        bg: "#1A1A2E", stars: "#FFD700",  lines: "#B8860B", thumb: "/themes/vintage.png" },
-  { id: "Light",          bg: "#F5F0E8", stars: "#2C2C2C",  lines: "#8B6914", thumb: "/themes/light.png" },
-  { id: "Burgundy",       bg: "#1A0008", stars: "#FFE8EE",  lines: "#C2185B", thumb: "/themes/burgundy.png" },
+  { id: "Dark Navy",      bg: "#0B1426", stars: "#FFFFFF",  lines: "#C8C3C0",
+    thumb: "/themes/dark-navy.png",      thumbF: "/themes/dark-navy-fullsky.png" },
+  { id: "Midnight Black", bg: "#000000", stars: "#FFFFFF",  lines: "#CC8866",
+    thumb: "/themes/midnight-black.png", thumbF: "/themes/midnight-black-fullsky.png" },
+  { id: "Sepia",          bg: "#2C1810", stars: "#FFE4C4",  lines: "#D4956A",
+    thumb: "/themes/sepia.png",          thumbF: "/themes/sepia-fullsky.png" },
+  { id: "Vintage",        bg: "#1A1A2E", stars: "#FFD700",  lines: "#B8860B",
+    thumb: "/themes/vintage.png",        thumbF: "/themes/vintage-fullsky.png" },
+  { id: "Light",          bg: "#F5F0E8", stars: "#2C2C2C",  lines: "#8B6914",
+    thumb: "/themes/light.png",          thumbF: "/themes/light-fullsky.png" },
+  { id: "Burgundy",       bg: "#1A0008", stars: "#FFE8EE",  lines: "#C2185B",
+    thumb: "/themes/burgundy.png",       thumbF: "/themes/burgundy-fullsky.png" },
 ];
 
 // Theme default colors for Tier 2 color pickers — mirrors src/config.py THEMES
@@ -257,7 +263,7 @@ function Tier1Panel({ suffix, data, update, titles, occasion }: {
                 overflow: "hidden", background: t.bg,
                 border: `1px solid ${t.lines}40`,
               }}>
-                <img src={t.thumb} alt=""
+                <img src={suffix === "fullsky" ? t.thumbF : t.thumb} alt=""
                   style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
               </div>
               <span style={{
