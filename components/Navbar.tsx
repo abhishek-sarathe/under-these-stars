@@ -45,7 +45,12 @@ export default function Navbar() {
         }}
       >
         {/* Logo — UTS on mobile, full name on desktop */}
-        <Link href="/" style={{ textDecoration: "none", flexShrink: 0, display: "flex", alignItems: "center" }}>
+        <Link href="/" style={{ textDecoration: "none", flexShrink: 0, display: "flex", alignItems: "center", gap: "10px" }}>
+          <img
+            src="/logo-mark.png"
+            alt="Under These Stars"
+            style={{ height: "28px", width: "auto" }}
+          />
           <span className="nav-logo-full" style={{
             fontFamily: "var(--font-playfair), Georgia, serif",
             fontSize: "17px", fontWeight: 600,
@@ -53,12 +58,6 @@ export default function Navbar() {
           }}>
             Under These Stars
           </span>
-          <img
-            className="nav-logo-short"
-            src="/logo-mark.png"
-            alt="Under These Stars"
-            style={{ height: "32px", width: "auto" }}
-          />
         </Link>
 
         {/* Desktop links */}
@@ -190,7 +189,7 @@ export default function Navbar() {
 
         @media (max-width: 640px) {
           .nav-logo-full  { display: none; }
-          .nav-logo-short { display: inline; }
+          .nav-logo-short { display: block; }
           .nav-desktop-links { display: none !important; }
           .nav-mobile-right  { display: flex !important; }
         }
