@@ -65,7 +65,7 @@ export default function RootLayout({
                   name: "Under These Stars",
                   url: "https://underthesestars.in",
                   email: "hello@underthesestars.in",
-                  logo: "https://underthesestars.in/og-image.png",
+                  logo: "https://underthesestars.in/apple-icon.png",
                   description:
                     "Personalised star map posters computed from real NASA DE440 and Hipparcos astronomical data.",
                   sameAs: [
