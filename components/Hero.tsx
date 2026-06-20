@@ -4,6 +4,12 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import posthog from "posthog-js";
+import {
+  DEFAULT_PRICING,
+  formatMinorAmount,
+  loadPricing,
+  type PricingResponse,
+} from "@/lib/pricing";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -34,18 +40,22 @@ export default function Hero() {
   const [isMobile, setIsMobile] = useState(false);
 
   // Currency-aware single-plan price for the hero line
-  const [pricing, setPricing] = useState<
-    { symbol: string; plans: Record<string, { price: number; mrp: number }> } | null
-  >(null);
+  const [pricing, setPricing] = useState<PricingResponse>(DEFAULT_PRICING);
+
   useEffect(() => {
-    fetch(`${API_URL}/api/v1/pricing`).then(r => r.json()).then(setPricing).catch(() => {});
+    let active = true;
+    loadPricing()
+      .then(p => {
+        if (active) setPricing(p);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
-  const sym = pricing?.symbol ?? "₹";
+
+  const money = (minor: number) => formatMinorAmount(pricing.symbol, minor);
   const single = pricing?.plans?.zenith;
-  const money = (minor: number) => {
-    const m = minor / 100;
-    return `${sym}${Number.isInteger(m) ? m : m.toFixed(2)}`;
-  };
   const heroMrp   = single ? money(single.mrp)   : "₹299";
   const heroPrice = single ? money(single.price) : "₹99";
   useEffect(() => {

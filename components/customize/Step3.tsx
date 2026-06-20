@@ -5,7 +5,12 @@ import { useState, useEffect } from "react";
 import type { MapFormData } from "./CustomizeFlow";
 import posthog from "posthog-js";
 import ReviewForm from "@/components/ReviewForm";
-
+import {
+  DEFAULT_PRICING,
+  formatMinorAmount,
+  loadPricing,
+  type PricingResponse,
+} from "@/lib/pricing";
 type Props = {
   data: MapFormData;
   update: (fields: Partial<MapFormData>) => void;
@@ -50,12 +55,25 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
   const [downloadUrls, setDownloadUrls] = useState<Record<string, string>>({});
 
   // Currency/pricing resolved by the backend from the visitor's IP
-  const [pricing, setPricing] = useState<{ currency: string; symbol: string; plans: Record<string, { price: number; mrp: number; discount: number }> } | null
-  >(null);
-  useEffect(() => {
-    fetch(`${API_URL}/api/v1/pricing`).then(r => r.json()).then(setPricing).catch(() => {});
-  }, []);
+  const [pricing, setPricing] = useState<PricingResponse>(DEFAULT_PRICING);
 
+  useEffect(() => {
+    let active = true;
+    loadPricing()
+      .then(p => {
+        if (active) setPricing(p);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+  
+  const money = (minor: number) => formatMinorAmount(pricing.symbol, minor);
+  // const money = (minor: number) => {
+  //   const m = minor / 100;
+  //   return `${sym}${Number.isInteger(m) ? m : m.toFixed(2)}`;
+  // };
   // Coupon state
   const [couponCode, setCouponCode]         = useState("");
   const [couponApplied, setCouponApplied]   = useState(false);
@@ -65,16 +83,13 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
   const [couponError, setCouponError]       = useState("");
 
   // Final price after coupon (in rupees for display)
-  // Currency-aware pricing. Falls back to INR until /pricing resolves.
+  // Currency-aware pricing. Falls back to Default until /pricing resolves.
   const sym = pricing?.symbol ?? "₹";
   const pp  = pricing?.plans?.[plan];
   const priceMinor  = pp ? pp.price : selectedPlan.price * 100;
   const mrpMinor    = pp ? pp.mrp   : selectedPlan.mrp   * 100;
   const discountPct = pp ? pp.discount : (parseInt(selectedPlan.discount) || 0);
-  const money = (minor: number) => {
-    const m = minor / 100;
-    return `${sym}${Number.isInteger(m) ? m : m.toFixed(2)}`;
-  };
+
   // couponDiscount is in the resolved currency's minor units (validate is currency-aware)
   const finalMinor = couponApplied ? Math.max(0, priceMinor - couponDiscount) : priceMinor;
   const finalMajor = finalMinor / 100;
@@ -137,7 +152,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
                 payment_id: paymentId,
                 plan,
                 amount: finalMajor,
-                currency: pricing?.currency ?? "INR",
+                currency: pricing.currency,
                 theme: primaryTheme,
                 has_message: hasMessage,
                 coupon_applied: couponApplied,
@@ -176,7 +191,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
       const resp = await fetch(`${API_URL}/api/v1/coupons/validate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: couponCode.trim(), plan, currency: pricing?.currency ?? "INR" }),
+        body: JSON.stringify({ code: couponCode.trim(), plan, currency: pricing.currency }),
       });
       const result = await resp.json();
 
@@ -282,7 +297,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
           name     : data.name,
           session_id: "",
           coupon_code: couponApplied ? couponCode.trim().toUpperCase() : null,
-          currency: pricing?.currency,   // server re-validates; falls back to IP if omitted
+          currency: pricing.currency,   // server re-validates; falls back to IP if omitted
           ...perMapFields,
         }),
       });

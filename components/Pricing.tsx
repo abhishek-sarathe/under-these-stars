@@ -4,7 +4,12 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import posthog from "posthog-js";
 import { useState, useEffect } from "react";
-
+import {
+  DEFAULT_PRICING,
+  formatMinorAmount,
+  loadPricing,
+  type PricingResponse,
+} from "@/lib/pricing";
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 const plans = [
@@ -66,18 +71,21 @@ const plans = [
 ];
 
 export default function Pricing() {
-  const [pricing, setPricing] = useState<
-    { symbol: string; plans: Record<string, { price: number; mrp: number; discount: number }> } | null
-  >(null);
+  const [pricing, setPricing] = useState<PricingResponse>(DEFAULT_PRICING);
+
   useEffect(() => {
-    fetch(`${API_URL}/api/v1/pricing`).then(r => r.json()).then(setPricing).catch(() => {});
+    let active = true;
+    loadPricing()
+      .then(p => {
+        if (active) setPricing(p);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const sym = pricing?.symbol ?? "₹";
-  const money = (minor: number) => {
-    const m = minor / 100;
-    return `${sym}${Number.isInteger(m) ? m : m.toFixed(2)}`;
-  };
+const money = (minor: number) => formatMinorAmount(pricing.symbol, minor);
 
   return (
     <section id="pricing" style={{ background: "#080E1A", padding: "100px 24px" }}>
