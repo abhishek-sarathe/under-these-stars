@@ -49,6 +49,13 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
   const [polling, setPolling]   = useState(false);
   const [downloadUrls, setDownloadUrls] = useState<Record<string, string>>({});
 
+  // Currency/pricing resolved by the backend from the visitor's IP
+  const [pricing, setPricing] = useState<{ currency: string; symbol: string; plans: Record<string, { price: number; mrp: number; discount: number }> } | null
+  >(null);
+  useEffect(() => {
+    fetch(`${API_URL}/api/v1/pricing`).then(r => r.json()).then(setPricing).catch(() => {});
+  }, []);
+
   // Coupon state
   const [couponCode, setCouponCode]         = useState("");
   const [couponApplied, setCouponApplied]   = useState(false);
@@ -58,9 +65,19 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
   const [couponError, setCouponError]       = useState("");
 
   // Final price after coupon (in rupees for display)
-  const finalPrice = couponApplied
-    ? Math.max(0, selectedPlan.price - Math.round(couponDiscount / 100))
-    : selectedPlan.price;
+  // Currency-aware pricing. Falls back to INR until /pricing resolves.
+  const sym = pricing?.symbol ?? "₹";
+  const pp  = pricing?.plans?.[plan];
+  const priceMinor  = pp ? pp.price : selectedPlan.price * 100;
+  const mrpMinor    = pp ? pp.mrp   : selectedPlan.mrp   * 100;
+  const discountPct = pp ? pp.discount : (parseInt(selectedPlan.discount) || 0);
+  const money = (minor: number) => {
+    const m = minor / 100;
+    return `${sym}${Number.isInteger(m) ? m : m.toFixed(2)}`;
+  };
+  // couponDiscount is in the resolved currency's minor units (validate is currency-aware)
+  const finalMinor = couponApplied ? Math.max(0, priceMinor - couponDiscount) : priceMinor;
+  const finalMajor = finalMinor / 100;
 
   // Detect Razorpay return redirect
   useEffect(() => {
@@ -119,7 +136,8 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
               posthog.capture("payment_success", {
                 payment_id: paymentId,
                 plan,
-                amount: finalPrice,
+                amount: finalMajor,
+                currency: pricing?.currency ?? "INR",
                 theme: primaryTheme,
                 has_message: hasMessage,
                 coupon_applied: couponApplied,
@@ -158,7 +176,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
       const resp = await fetch(`${API_URL}/api/v1/coupons/validate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: couponCode.trim(), plan }),
+        body: JSON.stringify({ code: couponCode.trim(), plan, currency: pricing?.currency ?? "INR" }),
       });
       const result = await resp.json();
 
@@ -264,6 +282,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
           name     : data.name,
           session_id: "",
           coupon_code: couponApplied ? couponCode.trim().toUpperCase() : null,
+          currency: pricing?.currency,   // server re-validates; falls back to IP if omitted
           ...perMapFields,
         }),
       });
@@ -301,6 +320,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
         sessionStorage.setItem("uts_ph_payment_initiated_pending", "true");
         posthog.capture("payment_initiated", {
           amount: orderData.amount / 100,
+          currency: orderData.currency,
           plan,
           theme: primaryTheme,
           has_message: hasMessage,
@@ -315,7 +335,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
           key: orderData.key_id,
           order_id: orderData.order_id,
           amount: orderData.amount,
-          currency: "INR",
+          currency: orderData.currency,
           name: "Under These Stars",
           description: selectedPlan.label,
           handler: function (response: any) {
@@ -504,9 +524,9 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
                 <span style={{
                   fontSize: "14px", color: "rgba(138,175,212,0.3)",
                   textDecoration: "line-through",
-                }}>₹{selectedPlan.mrp}</span>
+                }}>{money(mrpMinor)}</span>
                 <span style={{ fontSize: "26px", fontWeight: 700, color: "white", lineHeight: 1 }}>
-                  ₹{finalPrice}
+                  {money(finalMinor)}
                 </span>
               </div>
               <button onClick={onBack} style={{
@@ -523,7 +543,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
               background: "rgba(76,175,80,0.12)", border: "1px solid rgba(76,175,80,0.25)",
               fontSize: "11px", fontWeight: 700, color: "#66BB6A",
             }}>
-              {selectedPlan.discount} — introductory
+              {discountPct}% off — introductory
             </span>
             {couponApplied && (
               <span style={{
@@ -641,7 +661,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
             cursor: loading ? "not-allowed" : "pointer", transition: "all 0.3s",
             boxShadow: loading ? "none" : "0 0 32px rgba(200,169,110,0.25)",
           }}>
-          {loading ? "Creating your order..." : `Pay ₹${finalPrice} & Download`}
+          {loading ? "Creating your order..." : `Pay ${money(finalMinor)} & Download`}
         </motion.button>
 
         {/* Clickwrap consent */}

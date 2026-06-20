@@ -3,6 +3,9 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import posthog from "posthog-js";
+import { useState, useEffect } from "react";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 const plans = [
   {
@@ -63,6 +66,19 @@ const plans = [
 ];
 
 export default function Pricing() {
+  const [pricing, setPricing] = useState<
+    { symbol: string; plans: Record<string, { price: number; mrp: number; discount: number }> } | null
+  >(null);
+  useEffect(() => {
+    fetch(`${API_URL}/api/v1/pricing`).then(r => r.json()).then(setPricing).catch(() => {});
+  }, []);
+
+  const sym = pricing?.symbol ?? "₹";
+  const money = (minor: number) => {
+    const m = minor / 100;
+    return `${sym}${Number.isInteger(m) ? m : m.toFixed(2)}`;
+  };
+
   return (
     <section id="pricing" style={{ background: "#080E1A", padding: "100px 24px" }}>
       <div style={{ maxWidth: "1080px", margin: "0 auto" }}>
@@ -103,7 +119,12 @@ export default function Pricing() {
           gap: "20px",
           alignItems: "start",
         }}>
-          {plans.map((plan, i) => (
+          {plans.map((plan, i) => {
+            const pp = pricing?.plans?.[plan.id];
+            const priceMinor  = pp ? pp.price : plan.price * 100;
+            const mrpMinor    = pp ? pp.mrp   : plan.mrp   * 100;
+            const discountPct = pp ? pp.discount : (parseInt(plan.discount) || 0);
+            return (
             <motion.div
               key={plan.id}
               initial={{ opacity: 0, y: 24 }}
@@ -179,7 +200,7 @@ export default function Pricing() {
                 color: "#66BB6A", letterSpacing: "0.5px",
                 marginBottom: "16px",
               }}>
-                {plan.discount} — introductory price
+                {discountPct}% off — introductory price
               </div>
 
               {/* Description */}
@@ -232,9 +253,10 @@ export default function Pricing() {
                 }}
               >
                 {plan.cta}
-              </Link>
+                </Link>
             </motion.div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Bottom trust line */}
