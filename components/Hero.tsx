@@ -4,14 +4,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import posthog from "posthog-js";
-import {
-  DEFAULT_PRICING,
-  formatMinorAmount,
-  loadPricing,
-  type PricingResponse,
-} from "@/lib/pricing";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+import { formatMinorAmount, usePricing } from "@/lib/pricing";
 
 const STARS = Array.from({ length: 120 }, (_, i) => ({
   id: i,
@@ -40,24 +33,12 @@ export default function Hero() {
   const [isMobile, setIsMobile] = useState(false);
 
   // Currency-aware single-plan price for the hero line
-  const [pricing, setPricing] = useState<PricingResponse>(DEFAULT_PRICING);
-
-  useEffect(() => {
-    let active = true;
-    loadPricing()
-      .then(p => {
-        if (active) setPricing(p);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
+  // Currency-aware single-plan price for the hero line
+  const { pricing, ready } = usePricing();
   const money = (minor: number) => formatMinorAmount(pricing.symbol, minor);
   const single = pricing?.plans?.zenith;
-  const heroMrp   = single ? money(single.mrp)   : "₹299";
-  const heroPrice = single ? money(single.price) : "₹99";
+  // const heroMrp   = single ? money(single.mrp)   : "₹299";
+  // const heroPrice = single ? money(single.price) : "₹99";
   useEffect(() => {
     setMounted(true);
     setIsMobile(window.innerWidth < 640);
@@ -224,7 +205,14 @@ export default function Hero() {
         <p style={{
           fontSize: "13px", color: "rgba(138,175,212,0.45)", letterSpacing: "0.3px",
         }}>
-          <span style={{ textDecoration: "line-through", opacity: 0.5 }}>{heroMrp}</span> {heroPrice} &nbsp;·&nbsp; PNG + PDF &nbsp;·&nbsp; Print-ready A4
+          {ready && single ? (
+            <>
+              <span style={{ textDecoration: "line-through", opacity: 0.5 }}>{money(single.mrp)}</span> {money(single.price)}
+            </>
+          ) : (
+            <span className="price-skeleton" style={{ width: "92px", height: "13px", verticalAlign: "middle" }} />
+          )}
+          &nbsp;·&nbsp; PNG + PDF &nbsp;·&nbsp; Print-ready A4
         </p>
 
         <motion.div

@@ -3,22 +3,15 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import posthog from "posthog-js";
-import { useState, useEffect } from "react";
-import {
-  DEFAULT_PRICING,
-  formatMinorAmount,
-  loadPricing,
-  type PricingResponse,
-} from "@/lib/pricing";
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+import { formatMinorAmount, usePricing } from "@/lib/pricing";
 
 const plans = [
   {
     id: "zenith",
     name: "Your Sky",
-    mrp: 299,
-    price: 99,
-    discount: "67% off",
+    // mrp: 299,
+    // price: 99,
+    // discount: "67% off",
     description: "The sky from your exact location at that moment — stars, planets, Sun and Moon as they were.",
     features: [
       "Your local night sky, as seen looking up",
@@ -34,9 +27,9 @@ const plans = [
   {
     id: "both",
     name: "Both Posters",
-    mrp: 499,
-    price: 149,
-    discount: "70% off",
+    // mrp: 499,
+    // price: 149,
+    // discount: "70% off",
     badge: "Best value",
     description: "Get both styles now. Decide which one to print, frame, or gift after you see them.",
     features: [
@@ -53,9 +46,9 @@ const plans = [
   {
     id: "fullsky",
     name: "All Stars",
-    mrp: 299,
-    price: 99,
-    discount: "67% off",
+    // mrp: 299,
+    // price: 99,
+    // discount: "67% off",
     description: "The entire celestial sphere — every star, every constellation, the full night sky.",
     features: [
       "Complete star sphere, all constellations",
@@ -71,21 +64,8 @@ const plans = [
 ];
 
 export default function Pricing() {
-  const [pricing, setPricing] = useState<PricingResponse>(DEFAULT_PRICING);
-
-  useEffect(() => {
-    let active = true;
-    loadPricing()
-      .then(p => {
-        if (active) setPricing(p);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
-const money = (minor: number) => formatMinorAmount(pricing.symbol, minor);
+  const { pricing, ready } = usePricing();
+  const money = (minor: number) => formatMinorAmount(pricing.symbol, minor);
 
   return (
     <section id="pricing" style={{ background: "#080E1A", padding: "100px 24px" }}>
@@ -129,9 +109,6 @@ const money = (minor: number) => formatMinorAmount(pricing.symbol, minor);
         }}>
           {plans.map((plan, i) => {
             const pp = pricing?.plans?.[plan.id];
-            const priceMinor  = pp ? pp.price : plan.price * 100;
-            const mrpMinor    = pp ? pp.mrp   : plan.mrp   * 100;
-            const discountPct = pp ? pp.discount : (parseInt(plan.discount) || 0);
             return (
             <motion.div
               key={plan.id}
@@ -182,33 +159,42 @@ const money = (minor: number) => formatMinorAmount(pricing.symbol, minor);
               </p>
 
               {/* Price with strikethrough MRP */}
-              <div style={{ marginBottom: "6px", display: "flex", alignItems: "baseline", gap: "10px" }}>
-                <span style={{
-                  fontFamily: "var(--font-playfair), Georgia, serif",
-                  fontSize: "48px", fontWeight: 700,
-                  color: "white", lineHeight: 1,
-                }}>
-                  {money(priceMinor)}
-                </span>
-                <span style={{
-                  fontSize: "18px", color: "rgba(138,175,212,0.35)",
-                  textDecoration: "line-through",
-                }}>
-                  {money(mrpMinor)}
-                </span>
+              <div style={{ marginBottom: "6px", display: "flex", alignItems: "baseline", gap: "10px", minHeight: "48px" }}>
+                {ready && pp ? (
+                  <>
+                    <span style={{
+                      fontFamily: "var(--font-playfair), Georgia, serif",
+                      fontSize: "48px", fontWeight: 700,
+                      color: "white", lineHeight: 1,
+                    }}>
+                      {money(pp.price)}
+                    </span>
+                    <span style={{
+                      fontSize: "18px", color: "rgba(138,175,212,0.35)",
+                      textDecoration: "line-through",
+                    }}>
+                      {money(pp.mrp)}
+                    </span>
+                  </>
+                ) : (
+                  <span className="price-skeleton" style={{ width: "130px", height: "44px" }} />
+                )}
               </div>
 
               {/* Discount badge */}
-              <div style={{
-                display: "inline-block",
-                padding: "3px 10px", borderRadius: "6px",
-                background: "rgba(76,175,80,0.12)",
-                border: "1px solid rgba(76,175,80,0.25)",
-                fontSize: "11px", fontWeight: 700,
-                color: "#66BB6A", letterSpacing: "0.5px",
-                marginBottom: "16px",
-              }}>
-                {discountPct}% off — introductory price
+              <div style={{ minHeight: "23px", marginBottom: "16px" }}>
+                {ready && pp && (
+                  <span style={{
+                    display: "inline-block",
+                    padding: "3px 10px", borderRadius: "6px",
+                    background: "rgba(76,175,80,0.12)",
+                    border: "1px solid rgba(76,175,80,0.25)",
+                    fontSize: "11px", fontWeight: 700,
+                    color: "#66BB6A", letterSpacing: "0.5px",
+                  }}>
+                    {pp.discount}% off — introductory price
+                  </span>
+                )}
               </div>
 
               {/* Description */}

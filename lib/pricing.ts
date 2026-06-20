@@ -1,3 +1,5 @@
+import { useState, useEffect } from "react";
+
 export type PlanPrice = {
     price: number;
     mrp: number;
@@ -29,4 +31,17 @@ export type PlanPrice = {
     const response = await fetch("/api/pricing", { cache: "no-store" });
     if (!response.ok) throw new Error("Could not load pricing");
     return response.json();
+  }
+
+  export function usePricing(): { pricing: PricingResponse; ready: boolean } {
+    const [pricing, setPricing] = useState<PricingResponse>(DEFAULT_PRICING);
+    const [ready, setReady] = useState(false);
+    useEffect(() => {
+      let active = true;
+      loadPricing()
+        .then(p => { if (active) { setPricing(p); setReady(true); } })
+        .catch(() => { if (active) setReady(true); }); // show default rather than shimmer forever
+      return () => { active = false; };
+    }, []);
+    return { pricing, ready };
   }

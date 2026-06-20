@@ -5,12 +5,7 @@ import { useState, useEffect } from "react";
 import type { MapFormData } from "./CustomizeFlow";
 import posthog from "posthog-js";
 import ReviewForm from "@/components/ReviewForm";
-import {
-  DEFAULT_PRICING,
-  formatMinorAmount,
-  loadPricing,
-  type PricingResponse,
-} from "@/lib/pricing";
+import { formatMinorAmount, usePricing } from "@/lib/pricing";
 type Props = {
   data: MapFormData;
   update: (fields: Partial<MapFormData>) => void;
@@ -20,10 +15,10 @@ type Props = {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-const PLAN_DETAILS: Record<string, { label: string; mrp: number; price: number; discount: string; description: string }> = {
-  zenith:  { label: "Your Sky",     mrp: 299, price: 99,  discount: "67% off", description: "Your local sky at that exact moment" },
-  fullsky: { label: "All Stars",    mrp: 299, price: 99,  discount: "67% off", description: "The complete celestial sphere" },
-  both:    { label: "Both Posters", mrp: 499, price: 149, discount: "70% off", description: "Both styles — decide which to print after" },
+const PLAN_DETAILS: Record<string, { label: string; description: string }> = {
+  zenith:  { label: "Your Sky",     description: "Your local sky at that exact moment" },
+  fullsky: { label: "All Stars",    description: "The complete celestial sphere" },
+  both:    { label: "Both Posters", description: "Both styles — decide which to print after" },
 };
 
 const inputStyle: React.CSSProperties = {
@@ -55,19 +50,8 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
   const [downloadUrls, setDownloadUrls] = useState<Record<string, string>>({});
 
   // Currency/pricing resolved by the backend from the visitor's IP
-  const [pricing, setPricing] = useState<PricingResponse>(DEFAULT_PRICING);
-
-  useEffect(() => {
-    let active = true;
-    loadPricing()
-      .then(p => {
-        if (active) setPricing(p);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
+  // Currency/pricing resolved by the backend from the visitor's IP
+  const { pricing, ready: pricingReady } = usePricing();
   
   const money = (minor: number) => formatMinorAmount(pricing.symbol, minor);
   // const money = (minor: number) => {
@@ -84,11 +68,10 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
 
   // Final price after coupon (in rupees for display)
   // Currency-aware pricing. Falls back to Default until /pricing resolves.
-  const sym = pricing?.symbol ?? "₹";
   const pp  = pricing?.plans?.[plan];
-  const priceMinor  = pp ? pp.price : selectedPlan.price * 100;
-  const mrpMinor    = pp ? pp.mrp   : selectedPlan.mrp   * 100;
-  const discountPct = pp ? pp.discount : (parseInt(selectedPlan.discount) || 0);
+  const priceMinor  = pp?.price ?? 0;
+  const mrpMinor    = pp?.mrp ?? 0;
+  const discountPct = pp?.discount ?? 0;
 
   // couponDiscount is in the resolved currency's minor units (validate is currency-aware)
   const finalMinor = couponApplied ? Math.max(0, priceMinor - couponDiscount) : priceMinor;
@@ -535,14 +518,20 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
               </p>
             </div>
             <div style={{ textAlign: "right", flexShrink: 0, marginLeft: "16px" }}>
-              <div style={{ display: "flex", alignItems: "baseline", gap: "6px", justifyContent: "flex-end" }}>
-                <span style={{
-                  fontSize: "14px", color: "rgba(138,175,212,0.3)",
-                  textDecoration: "line-through",
-                }}>{money(mrpMinor)}</span>
-                <span style={{ fontSize: "26px", fontWeight: 700, color: "white", lineHeight: 1 }}>
-                  {money(finalMinor)}
-                </span>
+            <div style={{ display: "flex", alignItems: "baseline", gap: "6px", justifyContent: "flex-end", minHeight: "26px" }}>
+                {pricingReady ? (
+                  <>
+                    <span style={{
+                      fontSize: "14px", color: "rgba(138,175,212,0.3)",
+                      textDecoration: "line-through",
+                    }}>{money(mrpMinor)}</span>
+                    <span style={{ fontSize: "26px", fontWeight: 700, color: "white", lineHeight: 1 }}>
+                      {money(finalMinor)}
+                    </span>
+                  </>
+                ) : (
+                  <span className="price-skeleton" style={{ width: "90px", height: "24px" }} />
+                )}
               </div>
               <button onClick={onBack} style={{
                 background: "none", border: "none", cursor: "pointer",
@@ -553,13 +542,15 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
 
           {/* Discount badge */}
           <div style={{ marginTop: "10px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <span style={{
-              display: "inline-block", padding: "3px 8px", borderRadius: "5px",
-              background: "rgba(76,175,80,0.12)", border: "1px solid rgba(76,175,80,0.25)",
-              fontSize: "11px", fontWeight: 700, color: "#66BB6A",
-            }}>
-              {discountPct}% off — introductory
-            </span>
+          {pricingReady && (
+              <span style={{
+                display: "inline-block", padding: "3px 8px", borderRadius: "5px",
+                background: "rgba(76,175,80,0.12)", border: "1px solid rgba(76,175,80,0.25)",
+                fontSize: "11px", fontWeight: 700, color: "#66BB6A",
+              }}>
+                {discountPct}% off — introductory
+              </span>
+            )}
             {couponApplied && (
               <span style={{
                 display: "inline-block", padding: "3px 8px", borderRadius: "5px",
@@ -676,7 +667,11 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
             cursor: loading ? "not-allowed" : "pointer", transition: "all 0.3s",
             boxShadow: loading ? "none" : "0 0 32px rgba(200,169,110,0.25)",
           }}>
-          {loading ? "Creating your order..." : `Pay ${money(finalMinor)} & Download`}
+          {loading
+            ? "Creating your order..."
+            : pricingReady
+              ? `Pay ${money(finalMinor)} & Download`
+              : "Pay & Download"}
         </motion.button>
 
         {/* Clickwrap consent */}
