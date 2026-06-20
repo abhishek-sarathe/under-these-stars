@@ -5,7 +5,8 @@ import { useState, useEffect } from "react";
 import type { MapFormData } from "./CustomizeFlow";
 import posthog from "posthog-js";
 import ReviewForm from "@/components/ReviewForm";
-import { formatMinorAmount, usePricing } from "@/lib/pricing";
+import { formatMinorAmount } from "@/lib/pricing";
+import { usePricing } from "@/lib/usePricing";
 type Props = {
   data: MapFormData;
   update: (fields: Partial<MapFormData>) => void;

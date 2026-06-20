@@ -3,7 +3,8 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import posthog from "posthog-js";
-import { formatMinorAmount, usePricing } from "@/lib/pricing";
+import { formatMinorAmount } from "@/lib/pricing";
+import { usePricing } from "@/lib/usePricing";
 
 const plans = [
   {
