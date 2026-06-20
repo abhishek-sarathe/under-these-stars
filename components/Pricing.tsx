@@ -180,13 +180,13 @@ export default function Pricing() {
                   fontSize: "48px", fontWeight: 700,
                   color: "white", lineHeight: 1,
                 }}>
-                  ₹{plan.price}
+                  {money(priceMinor)}
                 </span>
                 <span style={{
                   fontSize: "18px", color: "rgba(138,175,212,0.35)",
                   textDecoration: "line-through",
                 }}>
-                  ₹{plan.mrp}
+                  {money(mrpMinor)}
                 </span>
               </div>
 

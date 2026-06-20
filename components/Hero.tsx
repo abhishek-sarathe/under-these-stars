@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import posthog from "posthog-js";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
 const STARS = Array.from({ length: 120 }, (_, i) => ({
   id: i,
   size:     ((i * 7  + 13) % 20) / 10 + 0.8,
@@ -30,6 +32,22 @@ export default function Hero() {
   const [mounted, setMounted] = useState(false);
   const [occasionIdx, setOccasionIdx] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+
+  // Currency-aware single-plan price for the hero line
+  const [pricing, setPricing] = useState<
+    { symbol: string; plans: Record<string, { price: number; mrp: number }> } | null
+  >(null);
+  useEffect(() => {
+    fetch(`${API_URL}/api/v1/pricing`).then(r => r.json()).then(setPricing).catch(() => {});
+  }, []);
+  const sym = pricing?.symbol ?? "₹";
+  const single = pricing?.plans?.zenith;
+  const money = (minor: number) => {
+    const m = minor / 100;
+    return `${sym}${Number.isInteger(m) ? m : m.toFixed(2)}`;
+  };
+  const heroMrp   = single ? money(single.mrp)   : "₹299";
+  const heroPrice = single ? money(single.price) : "₹99";
   useEffect(() => {
     setMounted(true);
     setIsMobile(window.innerWidth < 640);
@@ -196,7 +214,7 @@ export default function Hero() {
         <p style={{
           fontSize: "13px", color: "rgba(138,175,212,0.45)", letterSpacing: "0.3px",
         }}>
-          <span style={{ textDecoration: "line-through", opacity: 0.5 }}>₹299</span> ₹99 &nbsp;·&nbsp; PNG + PDF &nbsp;·&nbsp; Print-ready A4
+          <span style={{ textDecoration: "line-through", opacity: 0.5 }}>{heroMrp}</span> {heroPrice} &nbsp;·&nbsp; PNG + PDF &nbsp;·&nbsp; Print-ready A4
         </p>
 
         <motion.div
