@@ -512,6 +512,11 @@ function CustomizationPanel({
         )}
 
       </ExpandSection>
+      <a href="https://ig.me/m/underthesestars.in" target="_blank" rel="noopener noreferrer"
+        style={{ display:"inline-flex", alignItems:"center", gap:"6px",
+                  color:"#C8A96E", fontSize:"13px", textDecoration:"none" }}>
+        Questions? DM us on Instagram →
+      </a>
     </div>
   );
 }

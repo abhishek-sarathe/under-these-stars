@@ -128,6 +128,10 @@ export default function Footer() {
         <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`} className="uts-foot-link">
           {CONTACT_PHONE}
         </a>
+        <a href="https://ig.me/m/underthesestars.in" target="_blank" rel="noopener noreferrer"
+           className="uts-foot-link" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <FaInstagram size={14} /> Message us on Instagram
+        </a>
       </div>
 
       {/* Copyright bar */}
