@@ -207,6 +207,10 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
 
   const handlePay = async () => {
     setError("");
+    if (!pricingReady) {
+      setError("Checking regional price. Please wait a moment.");
+      return;
+    }
     if (!email1.trim())                   { setError("Please enter your email address."); return; }
     if (email1.trim() !== email2.trim())  { setError("Email addresses do not match."); return; }
     if (!email1.includes("@") || !email1.split("@")[1]?.includes(".")) {
@@ -655,7 +659,7 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
         )}
 
         {/* Pay button */}
-        <motion.button onClick={handlePay} disabled={loading}
+        <motion.button onClick={handlePay} disabled={loading || !pricingReady}
           whileHover={!loading ? { scale: 1.02 } : {}}
           whileTap={!loading ? { scale: 0.98 } : {}}
           style={{
@@ -670,9 +674,9 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
           }}>
           {loading
             ? "Creating your order..."
-            : pricingReady
-              ? `Pay ${money(finalMinor)} & Download`
-              : "Pay & Download"}
+            : !pricingReady
+              ? "Checking price..."
+              : `Pay ${money(finalMinor)} & Download`}
         </motion.button>
 
         {/* Clickwrap consent */}
