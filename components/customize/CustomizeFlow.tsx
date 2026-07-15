@@ -27,6 +27,20 @@ export type MapFormData = {
   [key: string]: any;
 };
 
+// Preview lives here (not inside Step2) so the generated poster survives
+// Step 2 ↔ Step 3 navigation: no recompute on "back", and Step 3 can show it.
+export type PreviewState = {
+  images:  Record<string, string>;  // { zenith: b64, fullsky: b64 }
+  titles:  Record<string, string>;
+  wishing: Record<string, string>;
+  generated: boolean;
+  stale: boolean;                   // design changed after generate → needs re-render
+};
+
+export const INITIAL_PREVIEW: PreviewState = {
+  images: {}, titles: {}, wishing: {}, generated: false, stale: false,
+};
+
 const INITIAL: MapFormData = {
   city: "",
   lat: null,
@@ -53,6 +67,8 @@ const STEP_KEY    = "uts_customize_step";
 export default function CustomizeFlow() {
   const [step, setStep] = useState(0);
   const [data, setData] = useState<MapFormData>(INITIAL);
+  // In-memory only (previews are multi-MB → not persisted to sessionStorage).
+  const [preview, setPreview] = useState<PreviewState>(INITIAL_PREVIEW);
 
   // ── Restore saved state on mount ───────────────────────────
   useEffect(() => {
@@ -93,6 +109,7 @@ export default function CustomizeFlow() {
 
   const resetFlow = () => {
     setData(INITIAL);
+    setPreview(INITIAL_PREVIEW);
     setStep(0);
     try {
       sessionStorage.removeItem(STORAGE_KEY);
@@ -168,6 +185,8 @@ export default function CustomizeFlow() {
           <Step2
             data={data}
             update={update}
+            preview={preview}
+            setPreview={setPreview}
             onBack={() => setStep(0)}
             onNext={() => setStep(2)}
           />
@@ -176,6 +195,8 @@ export default function CustomizeFlow() {
           <Step3
             data={data}
             update={update}
+            preview={preview}
+            setPreview={setPreview}
             onBack={() => setStep(1)}
             onReset={resetFlow}
           />

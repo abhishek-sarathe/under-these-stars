@@ -2,14 +2,17 @@
 
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
-import type { MapFormData } from "./CustomizeFlow";
+import type { MapFormData, PreviewState } from "./CustomizeFlow";
 import posthog from "posthog-js";
 import ReviewForm from "@/components/ReviewForm";
 import { formatMinorAmount } from "@/lib/pricing";
 import { usePricing } from "@/lib/usePricing";
+import { buildPreviewBody } from "@/lib/previewPayload";
 type Props = {
   data: MapFormData;
   update: (fields: Partial<MapFormData>) => void;
+  preview: PreviewState;
+  setPreview: React.Dispatch<React.SetStateAction<PreviewState>>;
   onBack: () => void;
   onReset: () => void;
 };
@@ -37,9 +40,14 @@ const labelStyle: React.CSSProperties = {
   textTransform: "uppercase", marginBottom: "12px",
 };
 
-export default function Step3({ data, update, onBack, onReset }: Props) {
+export default function Step3({ data, update, preview, setPreview, onBack, onReset }: Props) {
   const plan         = (data.mapType as string) || "both";
   const selectedPlan = PLAN_DETAILS[plan] || PLAN_DETAILS["both"];
+
+  // Maps this order covers, in display order.
+  const orderMaps: ("zenith" | "fullsky")[] =
+    plan === "both" ? ["zenith", "fullsky"] : [plan as "zenith" | "fullsky"];
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   const [email1, setEmail1]     = useState("");
   const [email2, setEmail2]     = useState("");
@@ -101,6 +109,54 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
         }
       } catch {}
     }
+  }, []);
+
+  // B1 fallback: if the in-memory preview was lost (e.g. a page reload landed
+  // straight on Step 3), silently re-fetch it once. After a first generate the
+  // title/dedication are stored as `custom`, so this re-uses the backend cache
+  // and re-calls no AI → deterministic, identical to what Step 2 produced.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("rzp_order_id") || params.get("rzp_payment_id")) return; // payment return — skip
+    if (Object.keys(preview.images).length > 0) return;                     // already have it
+    if (!data.lat || !data.lon || !data.date) return;                       // incomplete form
+
+    let cancelled = false;
+    setPreviewLoading(true);
+    (async () => {
+      try {
+        const resp = await fetch(`${API_URL}/api/v1/preview`, {
+          method : "POST",
+          headers: { "Content-Type": "application/json" },
+          body   : JSON.stringify(buildPreviewBody(data)),
+        });
+        if (!resp.ok) return;
+        const result = await resp.json();
+        const images: Record<string, string>  = {};
+        const titles: Record<string, string>  = {};
+        const wishing: Record<string, string> = {};
+        for (const mt of orderMaps) {
+          const s = mt === "zenith" ? "z" : "f";
+          if (result[`${mt}_preview_b64`]) images[mt]  = result[`${mt}_preview_b64`];
+          if (result[`title_${s}`])        titles[mt]  = result[`title_${s}`];
+          if (result[`wishing_${s}`])      wishing[mt] = result[`wishing_${s}`];
+        }
+        if (!cancelled && Object.keys(images).length) {
+          setPreview(pv => ({
+            ...pv,
+            images:  { ...pv.images,  ...images  },
+            titles:  { ...pv.titles,  ...titles  },
+            wishing: { ...pv.wishing, ...wishing },
+          }));
+        }
+      } catch {
+        // Silent — the order summary still works without the thumbnail.
+      } finally {
+        if (!cancelled) setPreviewLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const pollForCompletion = async (oid: string) => {
@@ -507,6 +563,53 @@ export default function Step3({ data, update, onBack, onReset }: Props) {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+
+        {/* Poster preview — so the buyer sees exactly what they're paying for */}
+        {(previewLoading || orderMaps.some(mt => preview.images[mt])) && (
+          <div>
+            <label style={labelStyle}>What you're getting</label>
+            <div className="ph-no-capture" style={{
+              display: "grid",
+              gridTemplateColumns: plan === "both" ? "1fr 1fr" : "1fr",
+              gap: "12px",
+              maxWidth: plan === "both" ? "100%" : "260px",
+              margin: "0 auto",
+            }}>
+              {orderMaps.map(mt => {
+                const img   = preview.images[mt];
+                const label = mt === "zenith" ? "Your Sky" : "All Stars";
+                return (
+                  <div key={mt} style={{
+                    position: "relative", borderRadius: "12px", overflow: "hidden",
+                    border: "1px solid rgba(255,255,255,0.08)", background: "#0C1624",
+                    aspectRatio: "3/4",
+                  }}>
+                    {img ? (
+                      <img src={`data:image/png;base64,${img}`} alt={label}
+                        style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                    ) : (
+                      <div className="price-skeleton" style={{ width: "100%", height: "100%" }} />
+                    )}
+                    {img && (
+                      <div style={{
+                        position: "absolute", bottom: 0, left: 0, right: 0,
+                        padding: "6px", background: "rgba(8,14,26,0.75)",
+                        fontSize: "10px", fontWeight: 600, color: "rgba(200,169,110,0.8)",
+                        textAlign: "center", letterSpacing: "1px", textTransform: "uppercase",
+                      }}>{label}</div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <p style={{
+              fontSize: "12px", color: "rgba(138,175,212,0.35)",
+              textAlign: "center", margin: "10px 0 0",
+            }}>
+              Watermark removed after purchase · Full resolution PNG + PDF
+            </p>
+          </div>
+        )}
 
         {/* Plan summary with strikethrough MRP */}
         <div style={{

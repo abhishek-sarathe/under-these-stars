@@ -6,12 +6,15 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useRef, useState } from "react";
-import type { MapFormData } from "./CustomizeFlow";
+import type { MapFormData, PreviewState } from "./CustomizeFlow";
+import { INITIAL_PREVIEW } from "./CustomizeFlow";
 import posthog from "posthog-js";
 
 type Props = {
   data: MapFormData;
   update: (fields: Partial<MapFormData>) => void;
+  preview: PreviewState;
+  setPreview: React.Dispatch<React.SetStateAction<PreviewState>>;
   onBack: () => void;
   onNext: () => void;
 };
@@ -543,16 +546,26 @@ async function fetchPreviewWithRetry(
   return fetch(url, options);
 }
 
-export default function Step2({ data, update, onBack, onNext }: Props) {
+export default function Step2({ data, update, preview, setPreview, onBack, onNext }: Props) {
   const [mapTab, setMapTab] = useState<"zenith" | "fullsky">("zenith");
-  const [generated, setGenerated]               = useState(false);
   const [generating, setGenerating]             = useState(false);
-  const [previewImages, setPreviewImages]       = useState<Record<string, string>>({});
-  const [generatedTitles, setGeneratedTitles]   = useState<Record<string, string>>({});
-  const [generatedWishing, setGeneratedWishing] = useState<Record<string, string>>({});
   const [regenLoading, setRegenLoading]         = useState<Record<string, boolean>>({});
   const [error, setError]                       = useState("");
   const titles = HANDPICKED[data.occasion] || HANDPICKED["Custom"];
+
+  // Preview state is lifted to CustomizeFlow (survives Step 2 ↔ Step 3 nav).
+  // Read-only aliases keep the JSX below unchanged; writes go through setPreview.
+  const previewImages    = preview.images;
+  const generatedTitles  = preview.titles;
+  const generatedWishing = preview.wishing;
+  const generated        = preview.generated;
+
+  // Editing any design control after a preview exists marks it stale, so the
+  // buyer must re-generate before proceeding — guarantees preview == paid poster.
+  const updateStale = (fields: Partial<MapFormData>) => {
+    update(fields);
+    setPreview(pv => (pv.generated && !pv.stale ? { ...pv, stale: true } : pv));
+  };
 
   // ── Reset Step 2 — clears all customization, keeps Step 1 data ──
   const resetStep2 = () => {
@@ -584,10 +597,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
     update(keysToReset);
 
     // Clear preview state
-    setGenerated(false);
-    setPreviewImages({});
-    setGeneratedTitles({});
-    setGeneratedWishing({});
+    setPreview(INITIAL_PREVIEW);
     setError("");
     setMapTab("zenith");
   };
@@ -740,11 +750,17 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
         }
       }
 
-      setPreviewImages(prev  => ({ ...prev,  ...newImages  }));
-      setGeneratedTitles(prev => ({ ...prev, ...newTitles  }));
-      setGeneratedWishing(prev => ({ ...prev,...newWishing }));
+      setPreview(pv => ({
+        ...pv,
+        images:  { ...pv.images,  ...newImages  },
+        titles:  { ...pv.titles,  ...newTitles  },
+        wishing: { ...pv.wishing, ...newWishing },
+        generated: true,
+        stale: false,
+      }));
+      // Raw `update` (not updateStale) so writing the AI title back doesn't
+      // immediately re-flag the fresh preview as stale.
       if (Object.keys(formUpdates).length) update(formUpdates as any);
-      setGenerated(true);
 
       // preview_generated + emotional_peak_reached are funnel moments.
       try {
@@ -852,9 +868,12 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
       const title  = result[`title_${s}`];
       const wishing = result[`wishing_${s}`];
 
-      if (img)    setPreviewImages(prev  => ({ ...prev,  [mt]: img }));
-      if (title)  setGeneratedTitles(prev => ({ ...prev, [mt]: title }));
-      if (wishing) setGeneratedWishing(prev => ({ ...prev, [mt]: wishing }));
+      setPreview(pv => ({
+        ...pv,
+        images:  img     ? { ...pv.images,  [mt]: img }     : pv.images,
+        titles:  title   ? { ...pv.titles,  [mt]: title }   : pv.titles,
+        wishing: wishing ? { ...pv.wishing, [mt]: wishing } : pv.wishing,
+      }));
 
       // Store new title in form state for full-res
       // Only overwrite dedication if user hasn't written a custom one
@@ -903,7 +922,7 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
           <label style={labelStyle}>Map style</label>
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             {MAP_TYPES.map(m => (
-              <button key={m.id} onClick={() => update({ mapType: m.id as any })}
+              <button key={m.id} onClick={() => updateStale({ mapType: m.id as any })}
                 style={{
                   display: "flex", alignItems: "flex-start", gap: "14px",
                   padding: "14px 16px", borderRadius: "12px", cursor: "pointer",
@@ -996,15 +1015,15 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
                   paddingRight: mapTab === "fullsky" ? "20px" : "0",
                 }}
               >
-                <Tier1Panel suffix={mapTab} data={data} update={update} titles={titles} occasion={data.occasion} />
-                <CustomizationPanel suffix={mapTab} data={data} update={update} showFullSkyOptions={mapTab === "fullsky"} />
+                <Tier1Panel suffix={mapTab} data={data} update={updateStale} titles={titles} occasion={data.occasion} />
+                <CustomizationPanel suffix={mapTab} data={data} update={updateStale} showFullSkyOptions={mapTab === "fullsky"} />
               </motion.div>
             </AnimatePresence>
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
-            <Tier1Panel suffix={data.mapType || "zenith"} data={data} update={update} titles={titles} occasion={data.occasion} />
-            <CustomizationPanel suffix={data.mapType || "zenith"} data={data} update={update} showFullSkyOptions={data.mapType === "fullsky"} />
+            <Tier1Panel suffix={data.mapType || "zenith"} data={data} update={updateStale} titles={titles} occasion={data.occasion} />
+            <CustomizationPanel suffix={data.mapType || "zenith"} data={data} update={updateStale} showFullSkyOptions={data.mapType === "fullsky"} />
           </div>
         )}
 
@@ -1214,22 +1233,36 @@ export default function Step2({ data, update, onBack, onNext }: Props) {
                 );
               })}
 
-              {/* Proceed to payment */}
-              <motion.button
-                onClick={onNext}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                style={{
-                  width: "100%", padding: "17px", border: "none",
-                  borderRadius: "12px",
-                  background: "linear-gradient(135deg, #C8A96E 0%, #E0C080 100%)",
-                  color: "#080E1A", fontSize: "16px", fontWeight: 700,
-                  cursor: "pointer", transition: "all 0.3s",
-                  boxShadow: "0 0 32px rgba(200,169,110,0.25)",
-                }}
-              >
-                Proceed to payment →
-              </motion.button>
+              {/* Proceed to payment — blocked while the preview is stale so the
+                  buyer can only pay for exactly what they see. */}
+              {preview.stale ? (
+                <div style={{
+                  width: "100%", padding: "15px 18px", borderRadius: "12px",
+                  background: "rgba(200,169,110,0.08)",
+                  border: "1px solid rgba(200,169,110,0.3)",
+                  fontSize: "13px", color: "rgba(200,169,110,0.85)",
+                  textAlign: "center", lineHeight: 1.5,
+                }}>
+                  You changed your design — tap <strong>↺ Regenerate</strong> above to
+                  refresh your preview before continuing.
+                </div>
+              ) : (
+                <motion.button
+                  onClick={onNext}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  style={{
+                    width: "100%", padding: "17px", border: "none",
+                    borderRadius: "12px",
+                    background: "linear-gradient(135deg, #C8A96E 0%, #E0C080 100%)",
+                    color: "#080E1A", fontSize: "16px", fontWeight: 700,
+                    cursor: "pointer", transition: "all 0.3s",
+                    boxShadow: "0 0 32px rgba(200,169,110,0.25)",
+                  }}
+                >
+                  Proceed to payment →
+                </motion.button>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
