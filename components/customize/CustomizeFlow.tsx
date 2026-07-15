@@ -64,6 +64,16 @@ const STEPS = ["Your moment", "Your style", "Preview & pay"];
 const STORAGE_KEY = "uts_customize_data";
 const STEP_KEY    = "uts_customize_step";
 
+// Plans the homepage can deep-link to via /customize?plan=…
+const VALID_PLANS: MapFormData["mapType"][] = ["zenith", "fullsky", "both"];
+
+function planFromSearch(search: string): MapFormData["mapType"] | null {
+  const raw = new URLSearchParams(search).get("plan");
+  return raw && (VALID_PLANS as string[]).includes(raw)
+    ? (raw as MapFormData["mapType"])
+    : null;
+}
+
 export default function CustomizeFlow() {
   const [step, setStep] = useState(0);
   const [data, setData] = useState<MapFormData>(INITIAL);
@@ -83,6 +93,24 @@ export default function CustomizeFlow() {
         setStep(Number(savedStep));
       }
     } catch {}
+
+    // ── Honour /customize?plan=… from the homepage CTAs ───────
+    // Applied AFTER the session restore: clicking "Get Your Sky" is the
+    // visitor's most recent explicit choice, so it must win — otherwise a
+    // ₹99 CTA silently keeps the pricier "both" plan.
+    const plan = planFromSearch(window.location.search);
+    if (plan) {
+      setData((d: MapFormData) => ({ ...d, mapType: plan }));
+      // Consume the param so a later refresh can't stomp a deliberate
+      // in-flow change (pick zenith → switch to both → refresh → stays both).
+      // Other params (e.g. Razorpay's) are preserved.
+      try {
+        const rest = new URLSearchParams(window.location.search);
+        rest.delete("plan");
+        const qs = rest.toString();
+        window.history.replaceState({}, "", window.location.pathname + (qs ? `?${qs}` : ""));
+      } catch {}
+    }
 
     // Razorpay redirect overrides saved step
     const params = new URLSearchParams(window.location.search);
