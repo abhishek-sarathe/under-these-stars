@@ -1106,49 +1106,20 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
 
               <div className="preview-grid ph-no-capture" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                 {/* Poster 1 — always shown */}
-                <div style={{
-                  position: "relative", borderRadius: "12px", overflow: "hidden",
-                  border: "1px solid rgba(255,255,255,0.08)", background: "#0C1624",
-                  aspectRatio: "3/4",
-                }}>
-                  <img
-                    src={
-                      data.mapType === "fullsky"
-                        ? (previewImages["fullsky"] ? `data:image/png;base64,${previewImages["fullsky"]}` : "/poster-birthday.png")
-                        : (previewImages["zenith"]  ? `data:image/png;base64,${previewImages["zenith"]}`  : "/poster-birthday.png")
-                    }
-                    alt="preview"
-                    style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-                  <div style={{
-                    position: "absolute", inset: 0, display: "flex",
-                    alignItems: "center", justifyContent: "center", pointerEvents: "none",
-                  }}>
-                    <span style={{
-                      transform: "rotate(-30deg)", fontSize: "11px", fontWeight: 700,
-                      color: "rgba(255,255,255,0.18)", letterSpacing: "4px",
-                      textTransform: "uppercase", whiteSpace: "nowrap",
-                    }}>PREVIEW</span>
-                  </div>
-                  <div style={{
-                    position: "absolute", bottom: 0, left: 0, right: 0,
-                    padding: "6px", background: "rgba(8,14,26,0.75)",
-                    fontSize: "10px", fontWeight: 600, color: "rgba(200,169,110,0.8)",
-                    textAlign: "center", letterSpacing: "1px", textTransform: "uppercase",
-                  }}>
-                    {data.mapType === "fullsky" ? "All Stars" : "Your Sky"}
-                  </div>
-                </div>
-
-                {/* Poster 2 — shown for both, placeholder otherwise */}
-                {data.mapType === "both" ? (
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                   <div style={{
                     position: "relative", borderRadius: "12px", overflow: "hidden",
                     border: "1px solid rgba(255,255,255,0.08)", background: "#0C1624",
                     aspectRatio: "3/4",
                   }}>
                     <img
-                      src={previewImages["fullsky"] ? `data:image/png;base64,${previewImages["fullsky"]}` : "/poster-birthday.png"}
-                      alt="All Stars" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                      src={
+                        data.mapType === "fullsky"
+                          ? (previewImages["fullsky"] ? `data:image/png;base64,${previewImages["fullsky"]}` : "/poster-birthday.png")
+                          : (previewImages["zenith"]  ? `data:image/png;base64,${previewImages["zenith"]}`  : "/poster-birthday.png")
+                      }
+                      alt="preview"
+                      style={{ width: "100%", height: "100%", objectFit: "contain" }} />
                     <div style={{
                       position: "absolute", inset: 0, display: "flex",
                       alignItems: "center", justifyContent: "center", pointerEvents: "none",
@@ -1159,12 +1130,42 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
                         textTransform: "uppercase", whiteSpace: "nowrap",
                       }}>PREVIEW</span>
                     </div>
+                  </div>
+                  {/* Caption BELOW the frame — a UI label, not part of the poster */}
+                  <p style={{
+                    fontSize: "11px", fontWeight: 600, color: "rgba(200,169,110,0.75)",
+                    textAlign: "center", letterSpacing: "1px", textTransform: "uppercase", margin: 0,
+                  }}>
+                    {data.mapType === "fullsky" ? "All Stars" : "Your Sky"}
+                  </p>
+                </div>
+
+                {/* Poster 2 — shown for both, placeholder otherwise */}
+                {data.mapType === "both" ? (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                     <div style={{
-                      position: "absolute", bottom: 0, left: 0, right: 0,
-                      padding: "6px", background: "rgba(8,14,26,0.75)",
-                      fontSize: "10px", fontWeight: 600, color: "rgba(200,169,110,0.8)",
-                      textAlign: "center", letterSpacing: "1px", textTransform: "uppercase",
-                    }}>All Stars</div>
+                      position: "relative", borderRadius: "12px", overflow: "hidden",
+                      border: "1px solid rgba(255,255,255,0.08)", background: "#0C1624",
+                      aspectRatio: "3/4",
+                    }}>
+                      <img
+                        src={previewImages["fullsky"] ? `data:image/png;base64,${previewImages["fullsky"]}` : "/poster-birthday.png"}
+                        alt="All Stars" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                      <div style={{
+                        position: "absolute", inset: 0, display: "flex",
+                        alignItems: "center", justifyContent: "center", pointerEvents: "none",
+                      }}>
+                        <span style={{
+                          transform: "rotate(-30deg)", fontSize: "11px", fontWeight: 700,
+                          color: "rgba(255,255,255,0.18)", letterSpacing: "4px",
+                          textTransform: "uppercase", whiteSpace: "nowrap",
+                        }}>PREVIEW</span>
+                      </div>
+                    </div>
+                    <p style={{
+                      fontSize: "11px", fontWeight: 600, color: "rgba(200,169,110,0.75)",
+                      textAlign: "center", letterSpacing: "1px", textTransform: "uppercase", margin: 0,
+                    }}>All Stars</p>
                   </div>
                 ) : (
                   <div style={{

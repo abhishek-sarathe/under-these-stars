@@ -579,24 +579,25 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
                 const img   = preview.images[mt];
                 const label = mt === "zenith" ? "Your Sky" : "All Stars";
                 return (
-                  <div key={mt} style={{
-                    position: "relative", borderRadius: "12px", overflow: "hidden",
-                    border: "1px solid rgba(255,255,255,0.08)", background: "#0C1624",
-                    aspectRatio: "3/4",
-                  }}>
-                    {img ? (
-                      <img src={`data:image/png;base64,${img}`} alt={label}
-                        style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-                    ) : (
-                      <div className="price-skeleton" style={{ width: "100%", height: "100%" }} />
-                    )}
+                  <div key={mt} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    <div style={{
+                      position: "relative", borderRadius: "12px", overflow: "hidden",
+                      border: "1px solid rgba(255,255,255,0.08)", background: "#0C1624",
+                      aspectRatio: "3/4",
+                    }}>
+                      {img ? (
+                        <img src={`data:image/png;base64,${img}`} alt={label}
+                          style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                      ) : (
+                        <div className="price-skeleton" style={{ width: "100%", height: "100%" }} />
+                      )}
+                    </div>
+                    {/* Caption BELOW the frame — a UI label, not part of the poster */}
                     {img && (
-                      <div style={{
-                        position: "absolute", bottom: 0, left: 0, right: 0,
-                        padding: "6px", background: "rgba(8,14,26,0.75)",
-                        fontSize: "10px", fontWeight: 600, color: "rgba(200,169,110,0.8)",
-                        textAlign: "center", letterSpacing: "1px", textTransform: "uppercase",
-                      }}>{label}</div>
+                      <p style={{
+                        fontSize: "11px", fontWeight: 600, color: "rgba(200,169,110,0.75)",
+                        textAlign: "center", letterSpacing: "1px", textTransform: "uppercase", margin: 0,
+                      }}>{label}</p>
                     )}
                   </div>
                 );
