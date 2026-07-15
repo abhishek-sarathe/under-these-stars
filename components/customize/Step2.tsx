@@ -60,13 +60,16 @@ const THEMES = [
 ];
 
 // Theme default colors for Tier 2 color pickers — mirrors src/config.py THEMES
+// Dedication ("occasion") defaults to the SAME colour as the title for a
+// unified look — must mirror src/config.py THEME OCCASION colours. Users can
+// still override the dedication colour via the Tier-2 picker.
 const THEME_COLORS: Record<string, { title: string; occasion: string; constellation: string; bg: string }> = {
-  "Dark Navy":      { title: "#C8A96E", occasion: "#F4A460", constellation: "#C8C3C0", bg: "#0B1426" },
-  "Midnight Black": { title: "#AAAAAA", occasion: "#888888", constellation: "#CC8866", bg: "#000000" },
-  "Sepia":          { title: "#D4956A", occasion: "#C17A3A", constellation: "#D4956A", bg: "#2C1810" },
-  "Vintage":        { title: "#FFD700", occasion: "#DAA520", constellation: "#B8860B", bg: "#1A1A2E" },
-  "Light":          { title: "#2C1810", occasion: "#5C3317", constellation: "#8B6914", bg: "#F5F0E8" },
-  "Burgundy":       { title: "#F48FB1", occasion: "#F8BBD0", constellation: "#C2185B", bg: "#1A0008" },
+  "Dark Navy":      { title: "#C8A96E", occasion: "#C8A96E", constellation: "#C8C3C0", bg: "#0B1426" },
+  "Midnight Black": { title: "#AAAAAA", occasion: "#AAAAAA", constellation: "#CC8866", bg: "#000000" },
+  "Sepia":          { title: "#D4956A", occasion: "#D4956A", constellation: "#D4956A", bg: "#2C1810" },
+  "Vintage":        { title: "#FFD700", occasion: "#FFD700", constellation: "#B8860B", bg: "#1A1A2E" },
+  "Light":          { title: "#2C1810", occasion: "#2C1810", constellation: "#8B6914", bg: "#F5F0E8" },
+  "Burgundy":       { title: "#F48FB1", occasion: "#F48FB1", constellation: "#C2185B", bg: "#1A0008" },
 };
 
 const TITLE_FONTS = [
