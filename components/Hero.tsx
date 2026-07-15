@@ -216,6 +216,37 @@ export default function Hero() {
           &nbsp;·&nbsp; PNG + PDF &nbsp;·&nbsp; Print-ready A4
         </p>
 
+        {/* Escape hatch for the "I don't get it" visitor — the #1 piece of
+            customer feedback. /about is the "What is a star map" explainer.
+            Deliberately quiet so it never competes with the primary CTA. */}
+        <motion.div
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+          transition={{ delay: 0.9, duration: 0.6 }}
+          style={{ marginTop: "22px" }}
+        >
+          <Link
+            href="/about"
+            onClick={() => posthog.capture("about_link_clicked", { location: "hero" })}
+            style={{
+              display: "inline-flex", alignItems: "center", gap: "6px",
+              fontSize: "14px", color: "rgba(138,175,212,0.7)",
+              textDecoration: "none", letterSpacing: "0.2px",
+              borderBottom: "1px solid rgba(200,169,110,0.28)",
+              paddingBottom: "3px", transition: "color 0.2s, border-color 0.2s",
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.color = "#C8A96E";
+              e.currentTarget.style.borderBottomColor = "rgba(200,169,110,0.7)";
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.color = "rgba(138,175,212,0.7)";
+              e.currentTarget.style.borderBottomColor = "rgba(200,169,110,0.28)";
+            }}
+          >
+            New here? See what a star map actually is →
+          </Link>
+        </motion.div>
+
         <motion.div
           initial={{ opacity: 0 }} animate={{ opacity: 1 }}
           transition={{ delay: 1.2, duration: 0.8 }}

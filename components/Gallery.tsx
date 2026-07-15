@@ -5,16 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import posthog from "posthog-js";
 
+// Order matters: the grid collapses to ONE column under ~600px and ~95% of
+// visitors are on mobile, so the first card is effectively the only one many
+// people see. Lead with the strongest design (Dark Navy), then Midnight Black,
+// then Light. Whole cards are ordered here — never swap just the image, or the
+// occasion/title/location would no longer match the poster shown.
 const posters = [
-  {
-    id: 1,
-    occasion: "Custom",
-    title: "The Universe The Night A New Dream Went Live",
-    location: "Bengaluru, India",
-    date: "24th March 2026",
-    image: "/poster-launch.png",
-    theme: "All Stars · Light",
-  },
   {
     id: 2,
     occasion: "Birthday",
@@ -32,6 +28,15 @@ const posters = [
     date: "31st May 2013",
     image: "/poster-firstdate.png",
     theme: "All Stars · Midnight Black",
+  },
+  {
+    id: 1,
+    occasion: "Custom",
+    title: "The Universe The Night A New Dream Went Live",
+    location: "Bengaluru, India",
+    date: "24th March 2026",
+    image: "/poster-launch.png",
+    theme: "All Stars · Light",
   },
 ];
 
