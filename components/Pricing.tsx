@@ -35,7 +35,7 @@ const plans = [
     description: "Get both styles now. Decide which one to print, frame, or gift after you see them.",
     features: [
       "Everything in Your Sky",
-      "Full Sky map included",
+      "All Stars map included",
       "Two poster styles, one price",
       "Perfect for framing as a pair",
       "PNG + PDF for each map",

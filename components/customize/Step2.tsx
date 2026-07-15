@@ -507,8 +507,10 @@ function CustomizationPanel({
         {showFullSkyOptions && (
           <>
             <div style={{ height: "1px", background: "rgba(255,255,255,0.06)" }} />
+            {/* Use the customer-facing plan name ("All Stars"), not the internal
+                `fullsky` key — the plan is never called "Full Sky" in the UI. */}
             <p style={{ fontSize: "11px", color: "rgba(200,169,110,0.5)", margin: 0, letterSpacing: "0.5px", fontWeight: 600, textTransform: "uppercase" }}>
-              Full Sky only
+              All Stars only
             </p>
             <Toggle label="Horizon labels" value={(data as any)[horizonKey] ?? true} onChange={v => update({ [horizonKey]: v } as any)}
               note="Shows N/S/E/W labels around the horizon ellipse" />
