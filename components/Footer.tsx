@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FaInstagram, FaXTwitter, FaFacebookF, FaYoutube, FaEnvelope } from "react-icons/fa6";
+import { FaInstagram, FaXTwitter, FaFacebookF, FaYoutube, FaEnvelope, FaWhatsapp } from "react-icons/fa6";
 
 const SOCIALS = [
   { label: "Instagram", href: "https://www.instagram.com/underthesestars.in/", Icon: FaInstagram },
@@ -38,7 +38,10 @@ const COLUMNS = [
 ];
 
 const CONTACT_EMAIL = "hello@underthesestars.in";
-const CONTACT_PHONE = "+91 83196 16828"; // TODO: replace with your business number
+const CONTACT_PHONE = "+91 83196 16828";
+// wa.me needs the number with country code and no "+" or spaces.
+const WHATSAPP_NUMBER = "918319616828";
+const WHATSAPP_MSG = "Hi! I have a question about Under These Stars.";
 
 export default function Footer() {
   return (
@@ -124,6 +127,11 @@ export default function Footer() {
         <a href={`mailto:${CONTACT_EMAIL}`} className="uts-foot-link"
            style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <FaEnvelope size={14} /> {CONTACT_EMAIL}
+        </a>
+        <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MSG)}`}
+           target="_blank" rel="noopener noreferrer"
+           className="uts-foot-link" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <FaWhatsapp size={15} /> Chat on WhatsApp
         </a>
         <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`} className="uts-foot-link">
           {CONTACT_PHONE}
