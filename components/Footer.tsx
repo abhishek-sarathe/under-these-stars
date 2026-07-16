@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { FaInstagram, FaXTwitter, FaFacebookF, FaYoutube, FaEnvelope, FaWhatsapp } from "react-icons/fa6";
+// FaFacebookF removed with the placeholder Facebook link — re-add when a real profile exists.
+import { FaInstagram, FaXTwitter, FaYoutube, FaEnvelope, FaWhatsapp } from "react-icons/fa6";
 
 const SOCIALS = [
   { label: "Instagram", href: "https://www.instagram.com/underthesestars.in/", Icon: FaInstagram },
   { label: "X",         href: "https://x.com/utsstars",                         Icon: FaXTwitter },
-  { label: "Facebook",  href: "#", /* TODO: add Facebook URL */                 Icon: FaFacebookF },
+  // Hidden until a real Facebook profile exists — a "#" link shipped a dead
+  // social icon that opened a blank tab. Restore the href to re-enable.
+  // { label: "Facebook",  href: "#",                                             Icon: FaFacebookF },
   { label: "YouTube",   href: "https://www.youtube.com/@HelloUnderTheseStars",  Icon: FaYoutube },
 ];
 

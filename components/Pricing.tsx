@@ -17,7 +17,7 @@ const plans = [
     features: [
       "Your local night sky, as seen looking up",
       "4,995 real stars from Hipparcos",
-      "57 constellations with labels",
+      "88 constellations with labels",
       "Sun, Moon & planet positions",
       "Custom title + dedication",
       "PNG + PDF, print-ready 300 DPI",
