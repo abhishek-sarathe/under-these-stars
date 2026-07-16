@@ -59,10 +59,13 @@ export default function Step1({ data, update, onNext }: Props) {
     if (!MAPBOX_TOKEN) return;
     setSearching(true);
     try {
-      // proximity=77.2,28.6 biases results toward India (Delhi coords)
-      // worldview=in shows India-centric place names
+      // types MUST include region/locality, not just place: India's Delhi is a
+      // REGION in Mapbox, so a bare types=place returned only small US/Canada
+      // towns named "Delhi" and hid the actual capital (users thought it was
+      // broken). proximity (central India) + worldview=in bias results toward
+      // India WITHOUT restricting to it, so international cities still resolve.
       const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json`
-        + `?access_token=${MAPBOX_TOKEN}&types=place&limit=8&language=en&proximity=77.2,20.5&worldview=in`;
+        + `?access_token=${MAPBOX_TOKEN}&types=place,locality,region&limit=8&language=en&proximity=77.2,20.5&worldview=in`;
       const res  = await fetch(url);
       const json = await res.json();
       const results: CityResult[] = (json.features || []).map((f: any) => ({
