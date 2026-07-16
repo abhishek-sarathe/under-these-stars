@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
-const FAQS = [
+// `a` is plain text (also used verbatim in the FAQPage JSON-LD — schema answers
+// must stay plain). `link` linkifies a substring of `a` in the VISIBLE render only.
+type Faq = { q: string; a: string; link?: { href: string; anchor: string } };
+
+const FAQS: Faq[] = [
   {
     q: "What is a star map?",
     a: "A star map — also called a night sky poster — is a print showing the exact positions of the stars, constellations, planets, the Sun and the Moon at one specific date, time and place. We compute it from real astronomical data, so it's an accurate snapshot of the sky over your chosen moment, not decorative art.",
@@ -10,6 +15,7 @@ const FAQS = [
   {
     q: "How accurate are your star maps?",
     a: "Every map is computed from NASA's DE440 planetary ephemeris and the Hipparcos star catalogue — the same datasets professional astronomers use — placing 4,995 real stars and 88 constellations at their true positions for your exact moment. You can verify any map against free planetarium software. Most star maps sold online scatter stars decoratively; ours are a real calculation.",
+    link: { href: "/how-accurate-are-star-maps", anchor: "verify any map against free planetarium software" },
   },
   {
     q: "Do I get a physical print or a digital file?",
@@ -80,7 +86,20 @@ export default function FAQ() {
                 {/* Answer stays in the DOM; only height animates → crawlers & AI always read it */}
                 <div style={{ maxHeight: isOpen ? "600px" : "0", transition: "max-height 0.3s ease", overflow: "hidden" }}>
                   <p style={{ padding: "0 22px 22px", margin: 0, fontSize: "15px", lineHeight: 1.7, color: "rgba(138,175,212,0.8)" }}>
-                    {item.a}
+                    {item.link && item.a.includes(item.link.anchor)
+                      ? (() => {
+                          const [before, after] = item.a.split(item.link.anchor);
+                          return (
+                            <>
+                              {before}
+                              <Link href={item.link.href} style={{ color: "#C8A96E", textDecoration: "underline", textUnderlineOffset: "2px" }}>
+                                {item.link.anchor}
+                              </Link>
+                              {after}
+                            </>
+                          );
+                        })()
+                      : item.a}
                   </p>
                 </div>
               </div>
