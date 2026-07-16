@@ -59,7 +59,7 @@ export default function AccuracyContent({ faqs }: { faqs: AccuracyFaq[] }) {
             How accurate are<br />
             <span style={{ color: gold, fontStyle: "italic" }}>star maps?</span>
           </h1>
-          <p style={{ ...lede, fontSize: "clamp(16px, 2vw, 19px)", maxWidth: "640px", color: "rgba(200,169,110,0.9)" }}>
+          <p style={{ ...lede, fontSize: "clamp(16px, 2vw, 19px)", maxWidth: "640px", color: "rgba(138,175,212,0.85)" }}>
             A good star map isn&apos;t decorative art — it&apos;s a precise astronomical calculation.
             Ours place 4,995 real stars, all 88 constellations, the Sun, the planets and the Moon in
             its true phase at the exact positions they held over your moment. And you can verify any
