@@ -272,13 +272,6 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
     if (!email1.includes("@") || !email1.split("@")[1]?.includes(".")) {
       setError("Please enter a valid email address."); return;
     }
-    // Tie this anonymous browsing session to the customer's email.
-    // PostHog merges all prior anonymous events into this identified person.
-    try {
-      const customerEmail = email1.trim().toLowerCase();
-      posthog.identify(customerEmail, { email: customerEmail });
-    } catch {}
-
     setLoading(true);
     try {
       // Helper: for "both" each map has suffixed keys; for single maps fall back to unsuffixed
@@ -348,6 +341,15 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
 
       if (!resp.ok) throw new Error("Could not create order.");
       const orderData = await resp.json();
+
+      // Tie this anonymous browsing session to the buyer, WITHOUT sending PII:
+      // the server issues an opaque HMAC of the email (`analytics_id`), so
+      // PostHog gets a stable person key it can't reverse. PostHog still merges
+      // all prior anonymous events into this person. Must run before the free
+      // -order early-return below so free orders are identified too.
+      try {
+        if (orderData.analytics_id) posthog.identify(orderData.analytics_id);
+      } catch {}
 
       // Free order (100% coupon) — skip Razorpay, go straight to polling
       if (orderData.amount === 0 || orderData.key_id === "mock") {

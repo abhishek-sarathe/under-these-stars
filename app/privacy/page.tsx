@@ -153,7 +153,7 @@ export default function PrivacyPage() {
             ["Groq", "AI title generation. We send only your occasion, name, city, and event date — nothing else."],
             ["Railway", "API server hosting. Processes your request but does not store data independently."],
             ["Vercel", "Frontend hosting. Does not access your personal data."],
-            ["PostHog", "Privacy-friendly product analytics. We record aggregate events like 'theme selected' and 'payment completed'. We do not send your name, birth details, or email to PostHog."],
+            ["PostHog", "Privacy-friendly product analytics. We record aggregate events like 'theme selected' and 'payment completed'. We do not send your name, birth details, or email to PostHog. To recognise repeat visits we use a one-way code derived from your email, which PostHog cannot turn back into your address."],
           ].map(([name, desc]) => (
             <li key={name} style={{ marginBottom: "10px" }}>
               <strong style={{ color: "white" }}>{name}</strong> — {desc}
