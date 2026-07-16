@@ -145,6 +145,15 @@ export default function HowItWorks() {
           }}>
             Start creating →
           </Link>
+          <p style={{ marginTop: "20px", fontSize: "14px", color: "rgba(138,175,212,0.5)" }}>
+            Wondering if it&apos;s real?{" "}
+            <Link href="/how-accurate-are-star-maps" style={{
+              color: "#C8A96E", textDecoration: "none",
+              borderBottom: "1px solid rgba(200,169,110,0.3)",
+            }}>
+              See how accurate our star maps are →
+            </Link>
+          </p>
         </motion.div>
 
       </div>

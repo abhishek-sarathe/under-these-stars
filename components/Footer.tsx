@@ -27,6 +27,7 @@ const COLUMNS = [
     title: "Company",
     links: [
       { label: "About Star Maps", href: "/about" },
+      { label: "How accurate?",   href: "/how-accurate-are-star-maps" },
       { label: "Contact",         href: "/contact" },
     ],
   },
