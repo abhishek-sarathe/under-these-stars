@@ -91,7 +91,13 @@ export default function Hero() {
       alignItems: "center",
       justifyContent: "center",
       textAlign: "center",
-      padding: "0 24px",
+      // Reserve the 56px fixed navbar + breathing room. Without this the
+      // vertically-centred block rides UP under the navbar on short viewports
+      // (browsers with a bottom toolbar, e.g. Brave), hiding the H1 — and
+      // overflow:hidden then clips it. box-sizing:border-box means this stays
+      // within 100svh when the content fits; when it doesn't, min-height lets
+      // the section grow so the H1 still starts below the navbar.
+      padding: "72px 24px 0",
       background: "radial-gradient(ellipse at 50% 0%, #1e3560 0%, #0d1f38 35%, #080E1A 70%)",
       overflow: "hidden",
     }}>
@@ -247,10 +253,12 @@ export default function Hero() {
           </Link>
         </motion.div>
 
+        {/* Tightened 40px -> 22px: that slack below the /about link is where the
+            top padding comes from, so the block moves down without growing. */}
         <motion.div
           initial={{ opacity: 0 }} animate={{ opacity: 1 }}
           transition={{ delay: 1.2, duration: 0.8 }}
-          style={{ marginTop: "40px", textAlign: "center" }}
+          style={{ marginTop: "22px", textAlign: "center" }}
         >
           <span style={{ fontSize: "13px", color: "rgba(138,175,212,0.6)" }}>
             For birthdays, weddings, anniversaries — any moment that mattered
@@ -258,13 +266,8 @@ export default function Hero() {
         </motion.div>
       </motion.div>
 
-      <style>{`
-        @media (max-width: 640px) {
-          .hero-section {
-            padding-top: 24px !important;
-          }
-        }
-      `}</style>
+      {/* No mobile padding-top override: 24px was less than the 56px navbar,
+          which is what pushed the H1 under it on short mobile viewports. */}
 
     </section>
   );
