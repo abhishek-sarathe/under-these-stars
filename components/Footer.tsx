@@ -17,7 +17,7 @@ const COLUMNS = [
     title: "Explore",
     links: [
       { label: "How it works", href: "/#how-it-works" },
-      { label: "Examples",     href: "/#examples" },
+      { label: "Examples",     href: "/star-map-examples" },
       { label: "Pricing",      href: "/#pricing" },
       { label: "Journal",      href: "/blog" },
       { label: "FAQ",          href: "/#faq" },
