@@ -67,7 +67,7 @@ export const POSTS: BlogPost[] = [
         heading: "How to make one (in about two minutes)",
         paras: [
           { text: "Pick the date, the time and the city; choose a style and colour; add a title and a short dedication. We compute the real night sky for that exact moment and give you a print-ready file to download instantly — no shipping, no waiting.", links: [{ anchor: "compute the real night sky", href: "/how-accurate-are-star-maps" }] },
-          { text: "It's a real personalised star map, accurate to the minute, from ₹99 — considered enough to matter, cheap enough to be easy.", links: [{ anchor: "personalised star map", href: "/personalised-star-map" }] },
+          { text: "It's a real personalised star map, made in India and accurate to the minute, from ₹99 — considered enough to matter, cheap enough to be easy.", links: [{ anchor: "personalised star map", href: "/personalised-star-map" }, { anchor: "made in India", href: "/custom-star-map-india" }] },
         ],
       },
     ],
