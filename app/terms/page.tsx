@@ -59,7 +59,9 @@ export default function TermsPage() {
           details you provide to create and deliver your star map.
         </p>
         <p style={p}>
-          All prices are shown in Indian Rupees (INR). Payment is processed securely by
+          Prices are shown in your local currency where we support it (for example INR, USD,
+          GBP, EUR) and in Indian Rupees (INR) otherwise. The price and currency you see at
+          checkout are the amount you will be charged. Payment is processed securely by
           Razorpay. We never see or store your card, UPI, or bank details.
         </p>
 
