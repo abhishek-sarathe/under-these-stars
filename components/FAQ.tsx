@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 
 // `a` is plain text (also used verbatim in the FAQPage JSON-LD — schema answers
-// must stay plain). `link` linkifies a substring of `a` in the VISIBLE render only.
-type Faq = { q: string; a: string; link?: { href: string; anchor: string } };
+// must stay plain). `links` linkifies keyword substrings of `a` in the VISIBLE
+// render only.
+type Faq = { q: string; a: string; links?: { href: string; anchor: string }[] };
 
 const FAQS: Faq[] = [
   {
@@ -15,7 +16,7 @@ const FAQS: Faq[] = [
   {
     q: "How accurate are your star maps?",
     a: "Every map is computed from NASA's DE440 planetary ephemeris and the Hipparcos star catalogue — the same datasets professional astronomers use — placing 4,995 real stars and 88 constellations at their true positions for your exact moment. You can verify any map against free planetarium software. Most star maps sold online scatter stars decoratively; ours are a real calculation.",
-    link: { href: "/how-accurate-are-star-maps", anchor: "verify any map against free planetarium software" },
+    links: [{ href: "/how-accurate-are-star-maps", anchor: "verify any map against free planetarium software" }],
   },
   {
     q: "Do I get a physical print or a digital file?",
@@ -36,6 +37,10 @@ const FAQS: Faq[] = [
   {
     q: "Which occasions suit a star map?",
     a: "Anniversaries, weddings, birthdays, the night you met, engagements, the birth of a child, or any moment worth keeping. It works well as a gift for someone who already has everything.",
+    links: [
+      { href: "/anniversary-star-map", anchor: "Anniversaries" },
+      { href: "/unique-personalised-gifts", anchor: "a gift for someone who already has everything" },
+    ],
   },
   {
     q: "Can I get one in time for a last-minute gift?",
@@ -86,20 +91,18 @@ export default function FAQ() {
                 {/* Answer stays in the DOM; only height animates → crawlers & AI always read it */}
                 <div style={{ maxHeight: isOpen ? "600px" : "0", transition: "max-height 0.3s ease", overflow: "hidden" }}>
                   <p style={{ padding: "0 22px 22px", margin: 0, fontSize: "15px", lineHeight: 1.7, color: "rgba(138,175,212,0.8)" }}>
-                    {item.link && item.a.includes(item.link.anchor)
-                      ? (() => {
-                          const [before, after] = item.a.split(item.link.anchor);
-                          return (
-                            <>
-                              {before}
-                              <Link href={item.link.href} style={{ color: "#C8A96E", textDecoration: "underline", textUnderlineOffset: "2px" }}>
-                                {item.link.anchor}
-                              </Link>
-                              {after}
-                            </>
-                          );
-                        })()
-                      : item.a}
+                    {(() => {
+                      const links = item.links;
+                      if (!links || links.length === 0) return item.a;
+                      const escaped = links.map(l => l.anchor.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+                      const parts = item.a.split(new RegExp(`(${escaped.join("|")})`, "g"));
+                      return parts.map((part, k) => {
+                        const link = links.find(l => l.anchor === part);
+                        return link
+                          ? <Link key={k} href={link.href} style={{ color: "#C8A96E", textDecoration: "underline", textUnderlineOffset: "2px" }}>{part}</Link>
+                          : <span key={k}>{part}</span>;
+                      });
+                    })()}
                   </p>
                 </div>
               </div>
