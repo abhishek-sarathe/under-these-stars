@@ -37,7 +37,7 @@ const fadeUp = {
 };
 
 // Splits `text` on any of the link anchors and wraps matches in <Link>.
-function RichText({ text, links }: Rich) {
+export function RichText({ text, links }: Rich) {
   if (!links || links.length === 0) return <>{text}</>;
   const escaped = links.map(l => l.anchor.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const re = new RegExp(`(${escaped.join("|")})`, "g");
