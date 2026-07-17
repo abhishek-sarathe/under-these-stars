@@ -44,6 +44,11 @@ const FAQS: LandingFaq[] = [
     q: "What do I receive, and how much is it?",
     a: "A 300 DPI PNG and a print-ready A4 PDF, delivered to your email instantly after payment. A single map is ₹99 and both map styles together are ₹149 — a one-time payment, yours forever.",
   },
+  {
+    q: "Are you India-based?",
+    a: "Yes — we make custom star maps in India, priced in rupees and delivered instantly with no shipping or customs.",
+    links: [{ anchor: "custom star maps in India", href: "/custom-star-map-india" }],
+  },
 ];
 
 const content: LandingContent = {
