@@ -100,9 +100,12 @@ export default function Navbar() {
           <button
             onClick={() => setMenuOpen(o => !o)}
             aria-label="Menu"
+            aria-expanded={menuOpen}
             style={{
               background: "none", border: "none", cursor: "pointer",
-              padding: "6px", display: "flex", flexDirection: "column",
+              // 44x44 minimum touch target (bars stay the same size, centered).
+              width: "44px", height: "44px",
+              display: "flex", flexDirection: "column",
               gap: "4px", alignItems: "center", justifyContent: "center",
             }}
           >
