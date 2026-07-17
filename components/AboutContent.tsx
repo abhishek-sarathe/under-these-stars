@@ -610,7 +610,7 @@ export default function AboutContent() {
           marginTop: "16px", fontSize: "13px",
           color: "rgba(138,175,212,0.4)",
         }}>
-          Starting at ₹99 · PNG + PDF · Print-ready
+          PNG + PDF · Print-ready · Instant download
         </p>
       </motion.section>
 

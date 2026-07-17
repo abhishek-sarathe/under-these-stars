@@ -7,7 +7,7 @@ const PATH = "/star-map-examples";
 export const metadata: Metadata = {
   title: "Star Map Examples — Real Poster Outputs & Themes",
   description:
-    "See real personalised star map examples across occasions, map styles and six colour themes — then download a free example poster. Exactly what you'll get, from ₹99.",
+    "See real personalised star map examples across occasions, map styles and six colour themes — then download a free example poster. Exactly what you'll get, delivered instantly.",
   alternates: { canonical: PATH },
   openGraph: {
     title: "Star Map Examples — Real Poster Outputs & Themes",

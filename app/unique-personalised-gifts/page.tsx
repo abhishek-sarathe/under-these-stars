@@ -8,11 +8,11 @@ const PATH = "/unique-personalised-gifts";
 export const metadata: Metadata = {
   title: "Unique Personalised Gifts — A Gift That's One of a Kind",
   description:
-    "Tired of candles and mugs? A star map of someone's most important night is a genuinely unique personalised gift — no two are ever the same. Instant, from ₹99.",
+    "Tired of candles and mugs? A star map of someone's most important night is a genuinely unique personalised gift — no two are ever the same. Instant digital download.",
   alternates: { canonical: PATH },
   openGraph: {
     title: "Unique Personalised Gifts — A Gift That's One of a Kind",
-    description: "A star map of their moment is a one-of-a-kind personalised gift — no two are the same. Instant digital, from ₹99.",
+    description: "A star map of their moment is a one-of-a-kind personalised gift — no two are the same. Instant digital delivery.",
     url: `https://underthesestars.in${PATH}`,
     type: "website",
   },
@@ -34,7 +34,7 @@ const FAQS: LandingFaq[] = [
   },
   {
     q: "How much does a unique personalised gift like this cost?",
-    a: "A single map is ₹99 and both map styles together are ₹149 — a one-time payment. You receive a 300 DPI PNG and a print-ready PDF instantly, so it feels far more considered than the price suggests.",
+    a: "It's an affordable one-time payment — a single map, or both map styles together for a little more — with the exact price in your currency shown at checkout. You receive a 300 DPI PNG and a print-ready PDF instantly, so it feels far more considered than it costs.",
   },
   {
     q: "Can I make it feel more personal?",
@@ -51,7 +51,6 @@ const content: LandingContent = {
     text: "The best gifts aren't things — they're moments made keepable. A star map captures the exact night sky over the moment that mattered to someone: the day you met, their birthday, the night your child arrived. It's a personalised gift no shop can restock, because no two skies are ever the same.",
     links: [{ anchor: "personalised gift", href: "/personalised-star-map" }],
   },
-  priceLine: "From ₹99 · instant · nothing to ship",
   example: {
     src: "/poster-firstdate.png",
     alt: "A unique personalised gift — a star map poster of a couple's special night",
@@ -61,7 +60,7 @@ const content: LandingContent = {
   points: [
     { title: "No two are the same", body: { text: "The sky is computed for one exact moment, so the gift is literally unrepeatable — not a product on a shelf." } },
     { title: "A memory, not a thing", body: { text: "It gives back a night rather than an object — which is why it lands with people who have everything.", links: [{ anchor: "a night rather than an object", href: "/meaningful-gifts-to-remember" }] } },
-    { title: "Instant + affordable", body: { text: "Ready in minutes and delivered digitally from ₹99 — thoughtful without the shipping wait or the price tag." } },
+    { title: "Instant + affordable", body: { text: "Ready in minutes and delivered digitally — thoughtful without the shipping wait or a big price tag." } },
     { title: "Add their words", body: { text: "Your own title and dedication turn it from a poster into a message only they will understand." } },
   ],
   faqs: FAQS,

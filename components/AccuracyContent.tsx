@@ -309,7 +309,7 @@ export default function AccuracyContent({ faqs }: { faqs: AccuracyFaq[] }) {
           Create your star map →
         </Link>
         <p style={{ marginTop: "16px", fontSize: "13px", color: "rgba(138,175,212,0.4)" }}>
-          Starting at ₹99 · PNG + PDF · Print-ready · Or{" "}
+          PNG + PDF · Print-ready · Or{" "}
           <Link href="/about" style={{ color: "rgba(200,169,110,0.7)", textDecoration: "none" }}>see what a star map is</Link>
         </p>
       </motion.section>

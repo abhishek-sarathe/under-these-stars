@@ -3,6 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { usePricing } from "@/lib/usePricing";
+import { formatMinorAmount } from "@/lib/pricing";
 
 // All content is plain, serializable data (strings + link specs) so server
 // pages can define both the copy AND the JSON-LD from one source. `links`
@@ -17,7 +19,6 @@ export type LandingContent = {
   h1: string;
   h1Emphasis?: string;            // substring of h1 rendered gold + italic
   intro: Rich;
-  priceLine?: string;
   example?: { src: string; alt: string; caption?: string };
   pointsHeading: string;
   points: { title: string; body: Rich }[];
@@ -81,6 +82,11 @@ function Heading({ h1, emphasis }: { h1: string; emphasis?: string }) {
 
 export default function LandingLayout({ content }: { content: LandingContent }) {
   const c = content;
+  // One dynamic, IP-resolved price per page (same source as the Hero) — never
+  // hardcode ₹, since non-India visitors are charged USD/GBP/EUR/CAD.
+  const { pricing, ready } = usePricing();
+  const money = (minor: number) => formatMinorAmount(pricing.symbol, minor);
+  const single = pricing?.plans?.zenith;
   return (
     <div style={{
       minHeight: "100vh",
@@ -117,9 +123,16 @@ export default function LandingLayout({ content }: { content: LandingContent }) 
             }}>
               Create yours →
             </Link>
-            {c.priceLine && (
-              <p style={{ marginTop: "14px", fontSize: "13px", color: "rgba(138,175,212,0.5)" }}>{c.priceLine}</p>
-            )}
+            <p style={{ marginTop: "14px", fontSize: "13px", color: "rgba(138,175,212,0.5)" }}>
+              {ready && single ? (
+                <>
+                  <span style={{ textDecoration: "line-through", opacity: 0.5 }}>{money(single.mrp)}</span>{" "}
+                  {money(single.price)} · instant PNG + PDF
+                </>
+              ) : (
+                <span className="price-skeleton" style={{ width: "150px", height: "13px", display: "inline-block", verticalAlign: "middle" }} />
+              )}
+            </p>
           </div>
         </motion.div>
 
@@ -217,7 +230,7 @@ export default function LandingLayout({ content }: { content: LandingContent }) 
           Create your star map →
         </Link>
         <p style={{ marginTop: "16px", fontSize: "13px", color: "rgba(138,175,212,0.4)" }}>
-          Starting at ₹99 · PNG + PDF · Print-ready · Instant download
+          PNG + PDF · Print-ready · Instant download
         </p>
       </motion.section>
     </div>

@@ -143,7 +143,7 @@ export default function ExamplesContent() {
           Create your star map →
         </Link>
         <p style={{ marginTop: "16px", fontSize: "13px", color: "rgba(138,175,212,0.4)" }}>
-          From ₹99 · instant · or read our{" "}
+          Instant download · or read our{" "}
           <Link href="/blog/star-map-gift-ideas" style={{ color: "rgba(200,169,110,0.7)", textDecoration: "none" }}>gift ideas guide</Link>
         </p>
       </motion.section>

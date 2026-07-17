@@ -6,13 +6,13 @@ import { landingJsonLd } from "@/lib/landingSchema";
 const PATH = "/custom-star-map-india";
 
 export const metadata: Metadata = {
-  title: "Custom Star Map India — Made in India, from ₹99",
+  title: "Custom Star Map India — Made in India, Instant Download",
   description:
-    "A custom star map of your night sky, made in India — computed from real NASA data, priced in ₹, delivered instantly. No shipping, no customs, no wait. From ₹99.",
+    "A custom star map of your night sky, made in India — computed from real NASA data and delivered instantly. No shipping, no customs, no wait — just your sky.",
   alternates: { canonical: PATH },
   openGraph: {
-    title: "Custom Star Map India — Made in India, from ₹99",
-    description: "The real night sky over your moment, made in India — instant digital, priced in ₹, from ₹99. No shipping or customs.",
+    title: "Custom Star Map India — Made in India, Instant Download",
+    description: "The real night sky over your moment, made in India — instant digital, no shipping or customs.",
     url: `https://underthesestars.in${PATH}`,
     type: "website",
   },
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 const FAQS: LandingFaq[] = [
   {
     q: "How much does a custom star map cost in India?",
-    a: "A single map is ₹99 and both map styles together are ₹149 — a one-time payment in rupees, with no subscription. That's a fraction of the ₹850–1,500 many Indian print shops charge for a physical star map, because ours is an instant digital download you can print yourself.",
+    a: "It's an affordable one-time payment — a single map, or both map styles together for a little more — with no subscription, and the price in your currency shown at checkout. That's a fraction of what many print shops charge for a physical star map, because ours is an instant digital download you can print yourself.",
   },
   {
     q: "Do you deliver custom star maps across India?",
@@ -54,10 +54,9 @@ const content: LandingContent = {
   h1: "Custom star maps, made in India",
   h1Emphasis: "made in India",
   intro: {
-    text: "A custom star map recreates the exact night sky over your moment — a date, a time, an Indian city — as a poster you can print and frame. It's computed from real astronomical data, priced in rupees, and delivered instantly: no imported print, no shipping, no customs, no wait. Just your sky, from ₹99.",
+    text: "A custom star map recreates the exact night sky over your moment — a date, a time, an Indian city — as a poster you can print and frame. It's computed from real astronomical data and delivered instantly: no imported print, no shipping, no customs, no wait. Just your sky.",
     links: [{ anchor: "computed from real astronomical data", href: "/how-accurate-are-star-maps" }],
   },
-  priceLine: "From ₹99 · instant · made in India",
   example: {
     src: "/poster-birthday.png",
     alt: "A custom star map made in India, showing the night sky over an Indian city",
@@ -65,7 +64,7 @@ const content: LandingContent = {
   },
   pointsHeading: "Why order in India, from us",
   points: [
-    { title: "Priced in ₹, no surprises", body: { text: "₹99 for one map, ₹149 for both styles — a one-time rupee payment. No foreign currency, no customs charge on arrival." } },
+    { title: "Fair, one-time pricing", body: { text: "One map, or both styles for a little more — a one-time payment, shown in your currency. No customs charge on arrival." } },
     { title: "Instant, nothing to ship", body: { text: "A 300 DPI PNG + print-ready PDF by email in minutes. Print at home or any local shop — no courier wait, anywhere in India." } },
     { title: "Genuinely accurate", body: { text: "Real NASA DE440 + Hipparcos data, verifiable — not the decorative art many cheaper prints sell.", links: [{ anchor: "verifiable", href: "/how-accurate-are-star-maps" }] } },
     { title: "Any Indian city", body: { text: "Mumbai, Delhi, Bengaluru, or your hometown — the sky is computed for that exact place and moment." } },

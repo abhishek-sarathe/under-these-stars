@@ -8,11 +8,11 @@ const PATH = "/personalised-star-map";
 export const metadata: Metadata = {
   title: "Personalised Star Map — The Exact Sky from Your Date",
   description:
-    "A personalised star map plots the real night sky over your date, time and place — computed from NASA DE440 + Hipparcos data and printed as a poster. Instant digital, from ₹99.",
+    "A personalised star map plots the real night sky over your date, time and place — computed from NASA DE440 + Hipparcos data and printed as a poster. Instant digital download.",
   alternates: { canonical: PATH },
   openGraph: {
     title: "Personalised Star Map — The Exact Sky from Your Date",
-    description: "The real night sky over your moment, computed from NASA data and printed as a poster. Instant PNG + PDF from ₹99.",
+    description: "The real night sky over your moment, computed from NASA data and printed as a poster. Instant PNG + PDF, delivered digitally.",
     url: `https://underthesestars.in${PATH}`,
     type: "website",
   },
@@ -42,11 +42,11 @@ const FAQS: LandingFaq[] = [
   },
   {
     q: "What do I receive, and how much is it?",
-    a: "A 300 DPI PNG and a print-ready A4 PDF, delivered to your email instantly after payment. A single map is ₹99 and both map styles together are ₹149 — a one-time payment, yours forever.",
+    a: "A 300 DPI PNG and a print-ready A4 PDF, delivered to your email instantly after payment. It's a one-time payment — a single map, or both map styles together for a little more — and the files are yours forever. The exact price in your local currency is shown at checkout.",
   },
   {
     q: "Are you India-based?",
-    a: "Yes — we make custom star maps in India, priced in rupees and delivered instantly with no shipping or customs.",
+    a: "Yes — we make custom star maps in India, delivered instantly with no shipping or customs.",
     links: [{ anchor: "custom star maps in India", href: "/custom-star-map-india" }],
   },
 ];
@@ -59,7 +59,6 @@ const content: LandingContent = {
     text: "A personalised star map is an exact, astronomical rendering of the night sky over one moment that matters to you — your date, your time, your city. It isn't decorative art: every star is placed by calculation. Pick the moment, and we compute the real sky and render it as a print-ready poster.",
     links: [{ anchor: "placed by calculation", href: "/how-accurate-are-star-maps" }],
   },
-  priceLine: "From ₹99 · instant PNG + PDF",
   example: {
     src: "/poster-birthday.png",
     alt: "A personalised star map poster for a birthday, showing the night sky over Jabalpur",
@@ -70,7 +69,7 @@ const content: LandingContent = {
     { title: "Truly one to a moment", body: { text: "Computed for your exact date, time and place — the same evening in Mumbai and Delhi produces a different map, so yours is unrepeatable." } },
     { title: "Real, not clip-art", body: { text: "4,995 real stars and 88 constellations at their true positions.", links: [{ anchor: "their true positions", href: "/how-accurate-are-star-maps" }] } },
     { title: "Two map styles", body: { text: "Your Sky (the view directly overhead) or All Stars (the full celestial sphere). Not sure? Get both." } },
-    { title: "Yours in minutes", body: { text: "Design in about two minutes and download a 300 DPI PNG + print-ready PDF instantly. From ₹99." } },
+    { title: "Yours in minutes", body: { text: "Design in about two minutes and download a 300 DPI PNG + print-ready PDF instantly." } },
   ],
   faqs: FAQS,
   ctaHeading: "Map your night sky",

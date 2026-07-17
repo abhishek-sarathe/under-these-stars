@@ -8,11 +8,11 @@ const PATH = "/anniversary-star-map";
 export const metadata: Metadata = {
   title: "Anniversary Star Map — The Sky from the Night It Began",
   description:
-    "An anniversary star map recreates the exact night sky from your wedding day or the night you met — computed from real data, printed as a poster. A romantic gift, instant, from ₹99.",
+    "An anniversary star map recreates the exact night sky from your wedding day or the night you met — computed from real data, printed as a poster. A romantic gift, delivered instantly.",
   alternates: { canonical: PATH },
   openGraph: {
     title: "Anniversary Star Map — The Sky from the Night It Began",
-    description: "The exact sky from your wedding night or the night you met, as a poster. A romantic anniversary gift, instant, from ₹99.",
+    description: "The exact sky from your wedding night or the night you met, as a poster. A romantic anniversary gift, delivered instantly.",
     url: `https://underthesestars.in${PATH}`,
     type: "website",
   },
@@ -42,7 +42,7 @@ const FAQS: LandingFaq[] = [
   },
   {
     q: "How quickly can I get it?",
-    a: "Instantly. Design it in a couple of minutes and download a 300 DPI PNG and a print-ready PDF right away — ideal even if your anniversary is tomorrow. A single map is ₹99, both styles ₹149.",
+    a: "Instantly. Design it in a couple of minutes and download a 300 DPI PNG and a print-ready PDF right away — ideal even if your anniversary is tomorrow. It's a one-time payment — a single map, or both styles together for a little more — shown in your currency at checkout.",
   },
 ];
 
@@ -54,7 +54,6 @@ const content: LandingContent = {
     text: "An anniversary star map recreates the exact night sky over the moment your story started — your wedding night, or the evening you first met. Every star is computed for that date, time and place, so it's not a romantic graphic but the real sky that was actually there. A personalised gift that says: I remember the night, down to the stars.",
     links: [{ anchor: "personalised gift", href: "/personalised-star-map" }],
   },
-  priceLine: "From ₹99 · instant · ready before your anniversary",
   example: {
     src: "/poster-firstdate.png",
     alt: "An anniversary star map poster showing the night sky from the night a couple met",
@@ -65,7 +64,7 @@ const content: LandingContent = {
     { title: "The exact night, kept", body: { text: "The wedding night or the night you met, recreated star-for-star — a moment you can hang on a wall." } },
     { title: "For him or for her", body: { text: "Not jewellery, not gadgets — the one night you both remember, which makes it land with either partner." } },
     { title: "Accurate to the minute", body: { text: "Computed from real astronomical data for your date, time and city.", links: [{ anchor: "real astronomical data", href: "/how-accurate-are-star-maps" }] } },
-    { title: "Ready in time", body: { text: "Instant digital delivery — perfect even if the anniversary is tomorrow. From ₹99." } },
+    { title: "Ready in time", body: { text: "Instant digital delivery — perfect even if the anniversary is tomorrow." } },
   ],
   faqs: FAQS,
   ctaHeading: "Recreate the night it began",

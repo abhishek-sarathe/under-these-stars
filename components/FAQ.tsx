@@ -28,7 +28,7 @@ const FAQS: Faq[] = [
   },
   {
     q: "How much does a personalised star map cost?",
-    a: "A single map is ₹99 and both map styles together are ₹149. It is a one-time payment and the files are yours forever, with no subscription.",
+    a: "It's a one-time payment — a single map, or both map styles together for a little more — with the exact price in your local currency shown at checkout. The files are yours forever, with no subscription.",
   },
   {
     q: "What can I customise?",
