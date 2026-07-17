@@ -24,7 +24,7 @@ const FAQS: Faq[] = [
   },
   {
     q: "Can I create a star map for any date and place?",
-    a: "Yes. Any date from 1900 to today, any city on Earth, and any time of day or night. The sky is computed for that exact moment and location, so the same date in Mumbai and Delhi produces a slightly different map.",
+    a: "Yes. Any date from 1900 onwards — including future dates you're planning for — any city on Earth, and any time of day or night. The sky is computed for that exact moment and location, so the same date in Mumbai and Delhi produces a slightly different map.",
   },
   {
     q: "How much does a personalised star map cost?",

@@ -9,7 +9,7 @@ const steps = [
     number: "01",
     icon: "📅",
     title: "Enter your moment",
-    description: "Any date from 1900 to today. Any city on Earth. Any time — day or night.",
+    description: "Any date from 1900 onwards — past or future. Any city on Earth. Any time — day or night.",
     aside: "Yes, we asked 4,995 stars where they were. They all remembered.",
   },
   {

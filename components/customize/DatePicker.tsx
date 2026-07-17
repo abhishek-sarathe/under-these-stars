@@ -58,9 +58,13 @@ export default function DatePicker({ value, onChange }: Props) {
   }, [year, month]);
 
   const currentYear = new Date().getFullYear();
+  // Allow planning-ahead dates too — the sky is fully computable for the
+  // future, so a map for an upcoming wedding/anniversary works. Range is
+  // 1900 … currentYear + 5, listed most-recent-first.
+  const maxYear = currentYear + 5;
   const years = Array.from(
-    { length: currentYear - 1899 },
-    (_, i) => currentYear - i
+    { length: maxYear - 1899 },
+    (_, i) => maxYear - i
   );
 
   // Called after any dropdown change — fires onChange only when all three set
