@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import "./starmap-fonts.css";
 import Navbar from "@/components/Navbar";
 import PostHogProvider from "@/components/PostHogProvider";
 

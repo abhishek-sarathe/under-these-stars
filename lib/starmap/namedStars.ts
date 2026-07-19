@@ -1,0 +1,8 @@
+// AUTO-GENERATED from the backend (src/config.py, constellation_data.py,
+// star_names.py) so the client preview can't drift from the matplotlib poster.
+// Regenerate with scripts/gen_starmap_data.py — do not edit by hand.
+
+export const NAMED_STARS: Record<number, string> = {"11767": "Polaris", "27989": "Betelgeuse", "24436": "Rigel", "21421": "", "32349": "Sirius", "37279": "Procyon", "36850": "", "37826": "Pollux", "49669": "Regulus", "65474": "Spica", "69673": "Arcturus", "91262": "Vega", "102098": "Deneb", "97649": "Altair", "80763": "Antares", "113368": "Fomalhaut", "30438": "", "33347": "", "25336": "Bellatrix", "26727": "", "27366": "Alnilam", "28691": "", "25428": "Capella", "57632": "Denebola", "68702": "Hadar", "71683": "Rigil Kent", "9884": "Hamal", "677": "Alpheratz", "15863": "Mirfak", "7588": "Achernar"};
+export const NAMED_STAR_ORDER: number[] = [11767, 27989, 24436, 21421, 32349, 37279, 36850, 37826, 49669, 65474, 69673, 91262, 102098, 97649, 80763, 113368, 30438, 33347, 25336, 26727, 27366, 28691, 25428, 57632, 68702, 71683, 9884, 677, 15863, 7588];  // matplotlib insertion order
+export const SPECTRAL: Record<number, string> = {"11767": "F", "32349": "A", "37279": "F", "27989": "M", "24436": "B", "69673": "K", "91262": "A", "5447": "B", "80763": "M", "37826": "K", "24608": "G", "25336": "B", "25428": "K", "65474": "B", "68702": "G", "30438": "F", "97649": "A", "45238": "A", "92855": "K", "85927": "M", "15863": "B", "54061": "A", "67301": "A", "60718": "B", "95947": "B", "102098": "A", "31681": "A", "36850": "K"};
+export const SPECTRAL_COLOR: Record<string, string> = {"O": "#90CAF9", "B": "#90CAF9", "A": "#E3F2FD", "F": "#FFF9C4", "G": "#FFD54F", "K": "#FF8A65", "M": "#EF5350"};

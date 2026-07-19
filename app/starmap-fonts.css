@@ -1,0 +1,17 @@
+/* Self-hosted brand fonts so the client star-map canvas can render titles and
+   dedications in the SAME faces as the matplotlib poster. next/font/google gives
+   hashed family names that <canvas> can't reference, so these use explicit names. */
+
+/* Labels (star / constellation / horizon / rising names) — matplotlib draws these
+   in DejaVu Sans; bundle it so the canvas matches the poster's exact letterforms. */
+@font-face { font-family: 'DejaVu Sans';    src: url('/fonts/DejaVuSans.ttf') format('truetype');          font-display: swap; }
+@font-face { font-family: 'Alex Brush';     src: url('/fonts/AlexBrush-Regular.ttf') format('truetype');   font-display: swap; }
+@font-face { font-family: 'Great Vibes';    src: url('/fonts/GreatVibes-Regular.ttf') format('truetype');  font-display: swap; }
+@font-face { font-family: 'Pacifico';       src: url('/fonts/Pacifico-Regular.ttf') format('truetype');    font-display: swap; }
+@font-face { font-family: 'Satisfy';        src: url('/fonts/Satisfy-Regular.ttf') format('truetype');     font-display: swap; }
+@font-face { font-family: 'MonteCarlo';     src: url('/fonts/MonteCarlo-Regular.ttf') format('truetype');  font-display: swap; }
+@font-face { font-family: 'Dancing Script'; src: url('/fonts/DancingScript-VariableFont_wght.ttf') format('truetype');  font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Cinzel';         src: url('/fonts/Cinzel-VariableFont_wght.ttf') format('truetype');         font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Playfair Display'; src: url('/fonts/PlayfairDisplay-VariableFont_wght.ttf') format('truetype'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Raleway';        src: url('/fonts/Raleway-VariableFont_wght.ttf') format('truetype');        font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Montserrat';     src: url('/fonts/Montserrat-VariableFont_wght.ttf') format('truetype');     font-weight: 100 900; font-display: swap; }
