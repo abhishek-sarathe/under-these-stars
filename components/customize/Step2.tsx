@@ -5,10 +5,11 @@
 
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MapFormData, PreviewState } from "./CustomizeFlow";
 import { INITIAL_PREVIEW } from "./CustomizeFlow";
 import posthog from "posthog-js";
+import StarMapCanvas, { type SkyData, type StarMapSettings } from "./StarMapCanvas";
 
 type Props = {
   data: MapFormData;
@@ -316,7 +317,7 @@ function Tier1Panel({ suffix, data, update, titles, occasion }: {
               <div style={{ padding: "14px 16px", borderRadius: "10px", background: "rgba(200,169,110,0.06)", border: "1px solid rgba(200,169,110,0.15)" }}>
                 <p style={{ fontSize: "14px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.6 }}>
                   We'll write a poetic, personalised title for your{" "}
-                  <span style={{ color: "#C8A96E" }}>{occasion.toLowerCase()}</span> poster. You can regenerate after preview.
+                  <span style={{ color: "#C8A96E" }}>{occasion.toLowerCase()}</span> poster — it appears on the preview instantly. Want another? Tap ✨ New AI title.
                 </p>
               </div>
             </motion.div>
@@ -531,45 +532,155 @@ function CustomizationPanel({
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-// Retries a preview request when the server is busy (503 = render queue full).
-// A queued-out preview waits briefly and tries again, so the user sees their
-// preview a moment later instead of an error.
-async function fetchPreviewWithRetry(
-  url: string,
-  options: RequestInit,
-  maxRetries = 2,
-): Promise<Response> {
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    const resp = await fetch(url, options);
-    if (resp.status === 503 && attempt < maxRetries) {
-      await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));  // 1.5s, then 3s
-      continue;
-    }
-    return resp;
+// ── Display-string helpers for the live canvas ──────────────────────────────
+// Mirror the backend's _ordinal_date / strftime / _format_location so the live
+// preview shows the same caption the poster will carry.
+function ordinalDate(dateISO: string): string {
+  const [y, m, d] = dateISO.split("-").map(Number);
+  if (!y || !m || !d) return "";
+  const suffix = d >= 11 && d <= 13 ? "th" : ["th", "st", "nd", "rd"][d % 10] || "th";
+  const month = new Date(y, m - 1, d).toLocaleString("en-US", { month: "long" });
+  return `${d}${suffix} ${month} ${y}`;
+}
+
+function displayTime(hour: number, minute: number, ampm: "AM" | "PM"): string {
+  const h = hour % 12 === 0 ? 12 : hour % 12;
+  return `${h}:${String(minute).padStart(2, "0")} ${ampm}`;
+}
+
+function formatLocation(city: string, lat: number | null, lon: number | null, fmt: string): string {
+  if (!city) return "";
+  const parts = city.split(",").map(p => p.trim());
+  if (fmt === "City only") return parts[0];
+  if (fmt === "City, Country") return `${parts[0]}, ${parts[parts.length - 1]}`;
+  if (fmt === "Coordinates" && lat !== null && lon !== null) {
+    return `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}`;
   }
-  // unreachable, but satisfies TypeScript
-  return fetch(url, options);
+  return city;  // "City, State, Country" = full string
 }
 
 export default function Step2({ data, update, preview, setPreview, onBack, onNext }: Props) {
   const [mapTab, setMapTab] = useState<"zenith" | "fullsky">("zenith");
-  const [generating, setGenerating]             = useState(false);
-  const [regenLoading, setRegenLoading]         = useState<Record<string, boolean>>({});
+  const [titleLoading, setTitleLoading]         = useState<Record<string, boolean>>({});
   const [error, setError]                       = useState("");
   const titles = HANDPICKED[data.occasion] || HANDPICKED["Custom"];
 
-  // Preview state is lifted to CustomizeFlow (survives Step 2 ↔ Step 3 nav).
-  // Read-only aliases keep the JSX below unchanged; writes go through setPreview.
-  const previewImages    = preview.images;
-  const generatedTitles  = preview.titles;
-  const generatedWishing = preview.wishing;
-  const generated        = preview.generated;
+  // ── Live client preview — the sky is fetched ONCE per moment; every design
+  // change below redraws the canvas instantly with no server round-trip. ──
+  const [sky, setSky]       = useState<SkyData | null>(null);
+  const [skyError, setSkyError] = useState("");
+  const skyT0        = useRef(0);
+  const firstRender  = useRef(false);
+  const tweakCount   = useRef(0);
+  const tweakFields  = useRef<Set<string>>(new Set());
+  const tweakTimer   = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Editing any design control after a preview exists marks it stale, so the
-  // buyer must re-generate before proceeding — guarantees preview == paid poster.
+  const time24 = useMemo(() => {
+    const h = data.ampm === "PM" ? (data.hour % 12) + 12 : data.hour % 12;
+    return `${String(h).padStart(2, "0")}:${String(data.minute).padStart(2, "0")}`;
+  }, [data.hour, data.minute, data.ampm]);
+
+  useEffect(() => {
+    if (!data.lat || !data.lon || !data.date) return;
+    let cancelled = false;
+    setSkyError("");
+    skyT0.current = performance.now();
+    fetch(`${API_URL}/api/v1/sky-data`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lat: data.lat, lon: data.lon, date: data.date, time: time24 }),
+    }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then(d => { if (!cancelled) setSky(d); })
+      .catch(() => { if (!cancelled) setSkyError("Couldn't load your sky — check your connection and try again."); });
+    return () => { cancelled = true; };
+  }, [data.lat, data.lon, data.date, time24]);
+
+  // Map being shown/edited right now ("both" follows the active tab).
+  const activeMap: "zenith" | "fullsky" =
+    data.mapType === "both" ? mapTab : ((data.mapType as "zenith" | "fullsky") || "zenith");
+
+  // Per-map field with single-map fallback — same rule the payload builders use.
+  const getFor = (key: string, mt: "zenith" | "fullsky") => {
+    const suffixed = (data as any)[`${key}_${mt}`];
+    return suffixed !== undefined ? suffixed : (data as any)[key];
+  };
+
+  const liveSettings: StarMapSettings = useMemo(() => {
+    const mt = activeMap;
+    const g = (k: string) => getFor(k, mt);
+    return {
+      mapType: mt,
+      theme: g("theme") || "Dark Navy",
+      bgColor: g("bgColor") || undefined,
+      titleColor: g("titleColor") || undefined,
+      occasionColor: g("occasionColor") || undefined,
+      constColor: g("constColor") || undefined,
+      titleFont: g("titleFont") || "Playfair Display",
+      occasionFont: g("occasionFont") || "Alex Brush",
+      starDensity: g("starDensity") ?? 50,
+      starSize: g("starSize") ?? 50,
+      planetSize: g("planetSize") ?? 50,
+      sunSize: g("sunSize") ?? 50,
+      moonSize: g("moonSize") ?? 50,
+      showConstellations: g("showConstellations") ?? true,
+      showConstellationLabels: g("showConstellationLabels") ?? true,
+      showStarLabels: g("showStarLabels") ?? true,
+      showPlanetNames: g("showPlanetNames") ?? true,
+      showSunLabel: g("showSunLabel") ?? true,
+      showMoonLabel: g("showMoonLabel") ?? true,
+      showHorizonLabels: g("showHorizonLabels") ?? true,
+      showRisingLabels: g("showRisingLabels") ?? true,
+      showHalo: g("showHalo") ?? true,
+      title: g("customTitle") || "",
+      dedication: g("wishingText") || "",
+      location: formatLocation(data.city, data.lat, data.lon, g("locationFormat") || "City, State, Country"),
+      dateStr: ordinalDate(data.date),
+      timeStr: displayTime(data.hour, data.minute, data.ampm),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, activeMap]);
+
+  // First complete client render → funnel event (same name/gate as the old
+  // server flow so the PostHog funnel stays comparable) + latency metric.
+  const handleRendered = () => {
+    if (firstRender.current || !sky) return;
+    firstRender.current = true;
+    try {
+      posthog.capture("preview_rendered", {
+        source: "client",
+        latency_ms: Math.round(performance.now() - skyT0.current),
+      });
+      const previewKey = "uts_ph_preview_generated";
+      if (sessionStorage.getItem(previewKey) !== "true") {
+        sessionStorage.setItem(previewKey, "true");
+        posthog.capture("preview_generated", {
+          source: "client",
+          theme: liveSettings.theme,
+          has_message: Boolean(liveSettings.dedication),
+          plan: data.mapType,
+        });
+      }
+    } catch {}
+  };
+
+  // Design edits: redraw is instant; also (a) drop any server previews so Step 3
+  // re-fetches an authoritative render matching the new design, and (b) batch a
+  // preview_tweaked metric per editing burst (2s idle flush).
   const updateStale = (fields: Partial<MapFormData>) => {
     update(fields);
-    setPreview(pv => (pv.generated && !pv.stale ? { ...pv, stale: true } : pv));
+    setPreview(pv => (Object.keys(pv.images).length ? { ...pv, images: {}, generated: false, stale: false } : pv));
+    try {
+      tweakCount.current += 1;
+      Object.keys(fields).forEach(k => tweakFields.current.add(k.replace(/_(zenith|fullsky|z|f)$/, "")));
+      if (tweakTimer.current) clearTimeout(tweakTimer.current);
+      tweakTimer.current = setTimeout(() => {
+        posthog.capture("preview_tweaked", {
+          count: tweakCount.current,
+          fields: Array.from(tweakFields.current).slice(0, 20),
+          plan: data.mapType,
+        });
+        tweakCount.current = 0; tweakFields.current.clear();
+      }, 2000);
+    } catch {}
   };
 
   // ── Reset Step 2 — clears all customization, keeps Step 1 data ──
@@ -614,297 +725,60 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
     (data.titleOption === "AI" ||
      data.titleOption !== "handpicked" || data.customTitle.trim() !== "");
 
-  const handleGenerate = async () => {
-    setGenerating(true);
+  // ── AI title & dedication — the ONLY server call left in the design loop.
+  // /generate-title is lightweight (no render, no queue): text comes back in
+  // ~1s and the canvas redraws with it instantly.
+  const generateAiTitle = async (mt: "zenith" | "fullsky") => {
+    setTitleLoading(prev => ({ ...prev, [mt]: true }));
     setError("");
-    // One place to record every preview failure the customer actually sees.
-    const captureFailure = (reason: string, error_type: string, status: number | null = null) => {
-      try {
-        posthog.capture("preview_failed", { reason, error_type, status, plan: data.mapType });
-      } catch {}
-    };
     try {
-      // Guard — coordinates required
-      if (!data.lat || !data.lon) {
-        const msg = "Please go back and select a city from the dropdown suggestions.";
-        setError(msg);
-        captureFailure(msg, "validation");
-        setGenerating(false);
-        return;
-      }
-      if (!data.date) {
-        const msg = "Please go back and select a complete date.";
-        setError(msg);
-        captureFailure(msg, "validation");
-        setGenerating(false);
-        return;
-      }
-
-      // data.mapType is "zenith" | "fullsky" | "both" — sent directly to backend
-      const mapType = data.mapType as "zenith" | "fullsky" | "both";
-
-      // Helper: for "both", each map has its own suffixed fields in MapFormData (e.g. theme_zenith).
-      // For single maps, fall back to the unsuffixed key.
-      const get = (key: string, mt: "zenith" | "fullsky") => {
-        const suffixed = (data as any)[`${key}_${mt}`];
-        return suffixed !== undefined ? suffixed : (data as any)[key];
-      };
-
-      const selectedTheme =
-        mapType === "both"
-          ? get("theme", "zenith") || get("theme", "fullsky") || "Dark Navy"
-          : get("theme", mapType === "zenith" ? "zenith" : "fullsky") || "Dark Navy";
-
-      const hasUserMessage =
-        mapType === "both"
-          ? Boolean(get("wishingText", "zenith") || get("wishingText", "fullsky"))
-          : Boolean(get("wishingText", mapType === "zenith" ? "zenith" : "fullsky"));
-
-      // Build per-map fields for all maps being requested
-      const mapsToSend = mapType === "both" ? ["zenith", "fullsky"] : [mapType];
-      const perMapFields: Record<string, any> = {};
-      for (const mt of mapsToSend as ("zenith" | "fullsky")[]) {
-        const s = mt === "zenith" ? "z" : "f";
-        Object.assign(perMapFields, {
-          [`theme_${s}`]        : get("theme", mt)       || "Dark Navy",
-          [`title_option_${s}`] : get("titleOption", mt) || "AI",
-          [`custom_title_${s}`] : get("customTitle", mt) || "",
-          [`wishing_text_${s}`] : get("wishingText", mt) || "",
-          [`title_font_${s}`]     : get("titleFont", mt),
-          [`occasion_font_${s}`]  : get("occasionFont", mt),
-          [`title_color_${s}`]    : get("titleColor", mt),
-          [`occasion_color_${s}`] : get("occasionColor", mt),
-          [`bg_color_${s}`]       : get("bgColor", mt),
-          [`const_color_${s}`]    : get("constColor", mt),
-          [`star_density_${s}`]   : get("starDensity", mt) ?? 50,
-          [`show_constellations_${s}`]       : get("showConstellations", mt) ?? true,
-          [`show_constellation_labels_${s}`] : get("showConstellationLabels", mt) ?? true,
-          [`show_halo_${s}`]                 : get("showHalo", mt) ?? true,
-          [`star_size_${s}`]          : get("starSize", mt)         ?? 50,
-          [`planet_size_${s}`]        : get("planetSize", mt)       ?? 50,
-          [`sun_size_${s}`]           : get("sunSize", mt)          ?? 50,
-          [`moon_size_${s}`]          : get("moonSize", mt)         ?? 50,
-          [`show_star_labels_${s}`]   : get("showStarLabels", mt)   ?? true,
-          [`show_planet_names_${s}`]  : get("showPlanetNames", mt)  ?? true,
-          [`show_sun_label_${s}`]     : get("showSunLabel", mt)     ?? true,
-          [`show_moon_label_${s}`]    : get("showMoonLabel", mt)    ?? true,
-          [`show_horizon_labels_${s}`]: get("showHorizonLabels", mt)?? true,
-          [`show_rising_labels_${s}`] : get("showRisingLabels", mt) ?? true,
-          [`location_format_${s}`]    : get("locationFormat", mt)   || "City, State, Country",
-        });
-      }
-
-      const resp = await fetchPreviewWithRetry(`${API_URL}/api/v1/preview`, {
-        method : "POST",
-        headers: { "Content-Type": "application/json" },
-        body   : JSON.stringify({
-          lat     : data.lat,
-          lon     : data.lon,
-          date    : data.date,
-          time    : (() => {
-            const h = data.ampm === "PM" ? (data.hour % 12) + 12 : data.hour % 12;
-            return `${String(h).padStart(2,"0")}:${String(data.minute).padStart(2,"0")}`;
-          })(),
-          city    : data.city,
+      const resp = await fetch(`${API_URL}/api/v1/generate-title`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           occasion: data.occasion === "Custom" ? data.customOccasion : data.occasion,
-          name    : data.name,
-          map_type: mapType,
-          ...perMapFields,
+          name: data.name,
+          city: data.city, date: data.date, time: time24,   // required by TitleRequest
         }),
       });
-
       if (!resp.ok) {
         const err = await resp.json().catch(() => ({}));
-        const e: any = new Error(err.detail || "Preview generation failed.");
-        e.status = resp.status;
-        throw e;
+        throw new Error(typeof err.detail === "string" ? err.detail : "Title generation failed.");
       }
-
       const result = await resp.json();
+      const title: string = result.title || "";
+      const wishing: string = result.wishing_text || "";
+      const userWishing = getFor("wishingText", mt) || "";
 
-      // Consume all returned maps — backend returns only what was requested
-      const newImages: Record<string, string>  = {};
-      const newTitles: Record<string, string>  = {};
-      const newWishing: Record<string, string> = {};
-      const formUpdates: Record<string, any>   = {};
-
-      for (const mt of mapsToSend as ("zenith" | "fullsky")[]) {
-        const s = mt === "zenith" ? "z" : "f";
-        const img     = result[`${mt}_preview_b64`];
-        const title   = result[`title_${s}`];
-        const wishing = result[`wishing_${s}`];
-
-        if (img)     newImages[mt]  = img;
-        if (title) {
-          newTitles[mt] = title;
-          if (mapType === "both") {
-            formUpdates[`customTitle_${mt}`] = title;
-            formUpdates[`titleOption_${mt}`] = "custom";
-          } else {
-            formUpdates.customTitle = title;
-            formUpdates.titleOption = "custom";
-          }
-        }
-        if (wishing) {
-          newWishing[mt] = wishing;
-          if (mapType === "both") {
-            formUpdates[`wishingText_${mt}`] = wishing;
-          } else {
-            formUpdates.wishingText = wishing;
-          }
-        }
+      const updates: Record<string, any> = {};
+      if (data.mapType === "both") {
+        if (title) { updates[`customTitle_${mt}`] = title; updates[`titleOption_${mt}`] = "custom"; }
+        if (wishing && !userWishing) updates[`wishingText_${mt}`] = wishing;
+      } else {
+        if (title) { updates.customTitle = title; updates.titleOption = "custom"; }
+        if (wishing && !userWishing) updates.wishingText = wishing;
       }
-
-      setPreview(pv => ({
-        ...pv,
-        images:  { ...pv.images,  ...newImages  },
-        titles:  { ...pv.titles,  ...newTitles  },
-        wishing: { ...pv.wishing, ...newWishing },
-        generated: true,
-        stale: false,
-      }));
-      // Raw `update` (not updateStale) so writing the AI title back doesn't
-      // immediately re-flag the fresh preview as stale.
-      if (Object.keys(formUpdates).length) update(formUpdates as any);
-
-      // preview_generated + emotional_peak_reached are funnel moments.
-      try {
-        const previewKey = "uts_ph_preview_generated";
-        if (sessionStorage.getItem(previewKey) !== "true") {
-          sessionStorage.setItem(previewKey, "true");
-          posthog.capture("preview_generated", {
-            theme: selectedTheme,
-            has_message: hasUserMessage,
-            plan: data.mapType,
-          });
-        }
-      } catch {}
-
+      if (Object.keys(updates).length) update(updates as any);  // raw update — no tweak metric for AI writes
     } catch (e: any) {
-      const message = e?.message || "Preview failed. Please try again.";
-      setError(message);
-
-      const status: number | null = typeof e?.status === "number" ? e.status : null;
-      const isNetwork =
-        status === null &&
-        (e instanceof TypeError || /fetch|network|load failed|connection/i.test(message));
-      const error_type =
-        isNetwork                          ? "network"      // couldn't reach backend ("Failed to fetch")
-        : status === 503                   ? "queue_full"   // render queue full after retries exhausted
-        : status !== null && status >= 500 ? "server_error"
-        : status !== null && status >= 400 ? "client_error"
-        : "unknown";
-
-      captureFailure(message, error_type, status);
+      setError(e?.message || "Could not generate a title. You can write your own below.");
     } finally {
-      setGenerating(false);
+      setTitleLoading(prev => ({ ...prev, [mt]: false }));
     }
   };
 
-  // Regenerate preview for a specific map — full re-render with new AI title
-  const handleRegenPreview = async (mapType: "zenith" | "fullsky") => {
-    setRegenLoading(prev => ({ ...prev, [mapType]: true }));
-    setError("");
-    try {
-      const mt = mapType;
-      const s  = mt === "zenith" ? "z" : "f";
-      const get = (key: string) => {
-        const suffixed = (data as any)[`${key}_${mt}`];
-        return suffixed !== undefined ? suffixed : (data as any)[key];
-      };
-
-      // Force AI title regeneration by clearing custom title for this map
-      if (data.mapType === "both") {
-        update({ [`titleOption_${mt}`]: "AI", [`customTitle_${mt}`]: "" } as any);
-      } else {
-        update({ titleOption: "AI", customTitle: "" });
-      }
-
-      const resp = await fetchPreviewWithRetry(`${API_URL}/api/v1/preview`, {
-        method : "POST",
-        headers: { "Content-Type": "application/json" },
-        body   : JSON.stringify({
-          lat     : data.lat,
-          lon     : data.lon,
-          date    : data.date,
-          time    : (() => {
-            const h = data.ampm === "PM" ? (data.hour % 12) + 12 : data.hour % 12;
-            return `${String(h).padStart(2,"0")}:${String(data.minute).padStart(2,"0")}`;
-          })(),
-          city    : data.city,
-          occasion: data.occasion === "Custom" ? data.customOccasion : data.occasion,
-          name    : data.name,
-          map_type: mt,
-          [`theme_${s}`]               : get("theme")       || "Dark Navy",
-          [`title_option_${s}`]        : "AI",
-          [`custom_title_${s}`]        : "",
-          [`wishing_text_${s}`]        : get("wishingText") || "",
-          [`title_font_${s}`]          : get("titleFont"),
-          [`occasion_font_${s}`]       : get("occasionFont"),
-          [`title_color_${s}`]         : get("titleColor"),
-          [`occasion_color_${s}`]      : get("occasionColor"),
-          [`bg_color_${s}`]            : get("bgColor"),
-          [`const_color_${s}`]         : get("constColor"),
-          [`star_density_${s}`]        : get("starDensity")        ?? 50,
-          [`show_constellations_${s}`]       : get("showConstellations")      ?? true,
-          [`show_constellation_labels_${s}`] : get("showConstellationLabels") ?? true,
-          [`show_halo_${s}`]                 : get("showHalo") ?? true,
-          [`star_size_${s}`]           : get("starSize")           ?? 50,
-          [`planet_size_${s}`]         : get("planetSize")         ?? 50,
-          [`sun_size_${s}`]            : get("sunSize")            ?? 50,
-          [`moon_size_${s}`]           : get("moonSize")           ?? 50,
-          [`show_star_labels_${s}`]    : get("showStarLabels")     ?? true,
-          [`show_planet_names_${s}`]   : get("showPlanetNames")    ?? true,
-          [`show_sun_label_${s}`]      : get("showSunLabel")       ?? true,
-          [`show_moon_label_${s}`]     : get("showMoonLabel")      ?? true,
-          [`show_horizon_labels_${s}`] : get("showHorizonLabels")  ?? true,
-          [`show_rising_labels_${s}`]  : get("showRisingLabels")   ?? true,
-          [`location_format_${s}`]     : get("locationFormat")     || "City, State, Country",
-        }),
-      });
-
-      if (!resp.ok) {
-        const err = await resp.json().catch(() => ({}));
-        throw new Error(err.detail || "Preview generation failed.");
-      }
-
-      const result = await resp.json();
-      const img    = result[`${mt}_preview_b64`];
-      const title  = result[`title_${s}`];
-      const wishing = result[`wishing_${s}`];
-
-      setPreview(pv => ({
-        ...pv,
-        images:  img     ? { ...pv.images,  [mt]: img }     : pv.images,
-        titles:  title   ? { ...pv.titles,  [mt]: title }   : pv.titles,
-        wishing: wishing ? { ...pv.wishing, [mt]: wishing } : pv.wishing,
-      }));
-
-      // Store new title in form state for full-res
-      // Only overwrite dedication if user hasn't written a custom one
-      const userWishing = get("wishingText") || "";
-      if (data.mapType === "both") {
-        const updates: Record<string, any> = {
-          [`customTitle_${mt}`]: title,
-          [`titleOption_${mt}`]: "custom",
-        };
-        if (!userWishing) updates[`wishingText_${mt}`] = wishing;
-        update(updates as any);
-      } else {
-        const updates: Record<string, any> = {
-          customTitle: title,
-          titleOption: "custom",
-        };
-        if (!userWishing) updates.wishingText = wishing;
-        update(updates);
-      }
-
-    } catch (e: any) {
-      setError(e.message || "Could not regenerate preview.");
-    } finally {
-      setRegenLoading(prev => ({ ...prev, [mapType]: false }));
+  // First entry with an AI title selection and no title yet → generate one
+  // automatically so the live canvas never shows an empty title slot.
+  const autoTitleRan = useRef(false);
+  useEffect(() => {
+    if (autoTitleRan.current) return;
+    autoTitleRan.current = true;
+    const maps = (data.mapType === "both" ? ["zenith", "fullsky"] : [data.mapType || "zenith"]) as ("zenith" | "fullsky")[];
+    for (const mt of maps) {
+      const opt = getFor("titleOption", mt) || "AI";
+      const title = getFor("customTitle", mt) || "";
+      if (opt === "AI" && !title.trim()) generateAiTitle(mt);
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
@@ -916,10 +790,67 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
           color: "white", marginBottom: "8px", lineHeight: 1.2,
         }}>Make it yours</h1>
         <p style={{ fontSize: "15px", color: "rgba(138,175,212,0.6)", lineHeight: 1.6 }}>
-          Choose your map style, color theme, and title.
+          Every change updates your poster instantly.
         </p>
       </div>
 
+      <div className="step2-grid">
+
+      {/* ── LIVE PREVIEW — sticky on desktop, first on mobile ── */}
+      <div className="step2-preview">
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
+          <p style={{ ...labelStyle, marginBottom: 0 }}>Live preview</p>
+          {data.mapType === "both" && (
+            <span style={{ fontSize: "11px", fontWeight: 600, color: "rgba(200,169,110,0.75)", letterSpacing: "1px", textTransform: "uppercase" }}>
+              {activeMap === "zenith" ? "Your Sky" : "All Stars"}
+            </span>
+          )}
+        </div>
+        <div className="ph-no-capture" style={{
+          position: "relative", borderRadius: "14px", overflow: "hidden",
+          border: "1px solid rgba(255,255,255,0.1)", background: "#0C1624",
+          aspectRatio: "10/14",
+        }}>
+          <StarMapCanvas sky={sky} settings={liveSettings} onRendered={handleRendered} />
+          {/* PREVIEW watermark overlay (UI-level; the paid file has none) */}
+          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+            <span style={{
+              transform: "rotate(-30deg)", fontSize: "12px", fontWeight: 700,
+              color: "rgba(255,255,255,0.14)", letterSpacing: "5px",
+              textTransform: "uppercase", whiteSpace: "nowrap",
+            }}>PREVIEW</span>
+          </div>
+          {!sky && !skyError && (
+            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <p style={{ fontSize: "13px", color: "rgba(138,175,212,0.5)" }}>Computing your sky…</p>
+            </div>
+          )}
+          {skyError && (
+            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: "24px" }}>
+              <p style={{ fontSize: "13px", color: "#F87171", textAlign: "center", lineHeight: 1.6 }}>{skyError}</p>
+            </div>
+          )}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "10px", gap: "10px" }}>
+          <p style={{ fontSize: "11px", color: "rgba(138,175,212,0.4)", margin: 0, lineHeight: 1.5 }}>
+            Updates instantly · full-resolution file after purchase
+          </p>
+          <button
+            onClick={() => generateAiTitle(activeMap)}
+            disabled={!!titleLoading[activeMap]}
+            style={{
+              flexShrink: 0, background: "none", border: "1px solid rgba(200,169,110,0.25)",
+              borderRadius: "8px", padding: "6px 12px",
+              color: titleLoading[activeMap] ? "rgba(200,169,110,0.35)" : "rgba(200,169,110,0.8)",
+              fontSize: "12px", cursor: titleLoading[activeMap] ? "wait" : "pointer",
+              transition: "all 0.2s", whiteSpace: "nowrap",
+            }}>
+            {titleLoading[activeMap] ? "Writing…" : "✨ New AI title"}
+          </button>
+        </div>
+      </div>
+
+      {/* ── CONTROLS column ── */}
       <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
 
         {/* ── Map type ─────────────────────────────────── */}
@@ -1041,7 +972,7 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
           }}>{error}</p>
         )}
 
-        {/* ── Generate button ──────────────────────────── */}
+        {/* ── Footer: Back / Reset / Proceed ───────────── */}
         <div style={{ display: "flex", gap: "12px", marginTop: "4px" }}>
           <button onClick={onBack}
             style={{
@@ -1053,232 +984,62 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
             onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)"; e.currentTarget.style.color = "white"; }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.12)"; e.currentTarget.style.color = "rgba(255,255,255,0.6)"; }}
           >← Back</button>
-          {generated && (
-            <button onClick={resetStep2}
-              style={{
-                flex: "0 0 auto", padding: "16px 18px",
-                background: "transparent", border: "1px solid rgba(248,113,113,0.25)",
-                borderRadius: "12px", color: "rgba(248,113,113,0.7)", fontSize: "14px",
-                cursor: "pointer", transition: "all 0.2s",
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(248,113,113,0.5)"; e.currentTarget.style.color = "#F87171"; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(248,113,113,0.25)"; e.currentTarget.style.color = "rgba(248,113,113,0.7)"; }}
-            >Reset</button>
-          )}
-          <motion.button
-            onClick={() => canProceed && handleGenerate()}
-            disabled={!canProceed || generating}
-            whileHover={canProceed && !generating ? { scale: 1.02 } : {}}
-            whileTap={canProceed && !generating ? { scale: 0.98 } : {}}
+          <button onClick={resetStep2}
             style={{
-              flex: 1, padding: "16px", border: "none", borderRadius: "12px",
-              background: !canProceed || generating
+              flex: "0 0 auto", padding: "16px 18px",
+              background: "transparent", border: "1px solid rgba(248,113,113,0.25)",
+              borderRadius: "12px", color: "rgba(248,113,113,0.7)", fontSize: "14px",
+              cursor: "pointer", transition: "all 0.2s",
+            }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(248,113,113,0.5)"; e.currentTarget.style.color = "#F87171"; }}
+            onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(248,113,113,0.25)"; e.currentTarget.style.color = "rgba(248,113,113,0.7)"; }}
+          >Reset</button>
+          <motion.button
+            onClick={() => canProceed && onNext()}
+            disabled={!canProceed}
+            whileHover={canProceed ? { scale: 1.02 } : {}}
+            whileTap={canProceed ? { scale: 0.98 } : {}}
+            style={{
+              flex: 1, padding: "17px", border: "none", borderRadius: "12px",
+              background: !canProceed
                 ? "rgba(255,255,255,0.08)"
-                : "rgba(200,169,110,0.15)",
-              color: !canProceed || generating
-                ? "rgba(255,255,255,0.25)"
-                : "#C8A96E",
-              outline: canProceed && !generating ? "1px solid rgba(200,169,110,0.4)" : "none",
+                : "linear-gradient(135deg, #C8A96E 0%, #E0C080 100%)",
+              color: !canProceed ? "rgba(255,255,255,0.25)" : "#080E1A",
               fontSize: "16px", fontWeight: 700,
-              cursor: !canProceed || generating ? "not-allowed" : "pointer",
+              cursor: !canProceed ? "not-allowed" : "pointer",
               transition: "all 0.3s",
+              boxShadow: canProceed ? "0 0 32px rgba(200,169,110,0.25)" : "none",
             }}
           >
-            {generating ? "Generating..." : generated ? "↺ Regenerate" : "✦ Generate my map"}
+            Proceed to payment →
           </motion.button>
         </div>
+        <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.35)", textAlign: "center", margin: 0 }}>
+          You'll confirm the final poster on the next step before paying.
+        </p>
 
-        {/* ── Preview — shown after generate ───────────── */}
-        <AnimatePresence>
-          {generated && (
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.5 }}
-              style={{ display: "flex", flexDirection: "column", gap: "12px" }}
-            >
-              <p style={{
-                fontSize: "12px", fontWeight: 700,
-                color: "rgba(138,175,212,0.7)", letterSpacing: "1.5px",
-                textTransform: "uppercase", margin: 0,
-              }}>
-                Your poster preview
-              </p>
-
-              <div className="preview-grid ph-no-capture" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                {/* Poster 1 — always shown */}
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                  <div style={{
-                    position: "relative", borderRadius: "12px", overflow: "hidden",
-                    border: "1px solid rgba(255,255,255,0.08)", background: "#0C1624",
-                    aspectRatio: "3/4",
-                  }}>
-                    <img
-                      src={
-                        data.mapType === "fullsky"
-                          ? (previewImages["fullsky"] ? `data:image/png;base64,${previewImages["fullsky"]}` : "/poster-birthday.png")
-                          : (previewImages["zenith"]  ? `data:image/png;base64,${previewImages["zenith"]}`  : "/poster-birthday.png")
-                      }
-                      alt="preview"
-                      style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-                    <div style={{
-                      position: "absolute", inset: 0, display: "flex",
-                      alignItems: "center", justifyContent: "center", pointerEvents: "none",
-                    }}>
-                      <span style={{
-                        transform: "rotate(-30deg)", fontSize: "11px", fontWeight: 700,
-                        color: "rgba(255,255,255,0.18)", letterSpacing: "4px",
-                        textTransform: "uppercase", whiteSpace: "nowrap",
-                      }}>PREVIEW</span>
-                    </div>
-                  </div>
-                  {/* Caption BELOW the frame — a UI label, not part of the poster */}
-                  <p style={{
-                    fontSize: "11px", fontWeight: 600, color: "rgba(200,169,110,0.75)",
-                    textAlign: "center", letterSpacing: "1px", textTransform: "uppercase", margin: 0,
-                  }}>
-                    {data.mapType === "fullsky" ? "All Stars" : "Your Sky"}
-                  </p>
-                </div>
-
-                {/* Poster 2 — shown for both, placeholder otherwise */}
-                {data.mapType === "both" ? (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <div style={{
-                      position: "relative", borderRadius: "12px", overflow: "hidden",
-                      border: "1px solid rgba(255,255,255,0.08)", background: "#0C1624",
-                      aspectRatio: "3/4",
-                    }}>
-                      <img
-                        src={previewImages["fullsky"] ? `data:image/png;base64,${previewImages["fullsky"]}` : "/poster-birthday.png"}
-                        alt="All Stars" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-                      <div style={{
-                        position: "absolute", inset: 0, display: "flex",
-                        alignItems: "center", justifyContent: "center", pointerEvents: "none",
-                      }}>
-                        <span style={{
-                          transform: "rotate(-30deg)", fontSize: "11px", fontWeight: 700,
-                          color: "rgba(255,255,255,0.18)", letterSpacing: "4px",
-                          textTransform: "uppercase", whiteSpace: "nowrap",
-                        }}>PREVIEW</span>
-                      </div>
-                    </div>
-                    <p style={{
-                      fontSize: "11px", fontWeight: 600, color: "rgba(200,169,110,0.75)",
-                      textAlign: "center", letterSpacing: "1px", textTransform: "uppercase", margin: 0,
-                    }}>All Stars</p>
-                  </div>
-                ) : (
-                  <div style={{
-                    borderRadius: "12px", aspectRatio: "3/4",
-                    background: "rgba(255,255,255,0.02)",
-                    border: "1px dashed rgba(255,255,255,0.06)",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                  }}>
-                    <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.25)", textAlign: "center", padding: "16px", lineHeight: 1.6 }}>
-                      Select Both Posters for a second map
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <p style={{
-                fontSize: "12px", color: "rgba(138,175,212,0.35)",
-                textAlign: "center", margin: 0,
-              }}>
-                Watermark removed after purchase · Full resolution PNG + PDF
-              </p>
-
-              {/* Generated titles — shown per map */}
-              {(data.mapType === "both" ? ["zenith", "fullsky"] : [data.mapType || "zenith"]).map(mt => {
-                const title   = generatedTitles[mt];
-                const wishing = generatedWishing[mt];
-                const label   = mt === "zenith" ? "Your Sky" : "All Stars";
-                const loading = regenLoading[mt];
-                if (!title && !wishing) return null;
-                return (
-                  <div key={mt} className="ph-no-capture" style={{
-                    padding: "16px 18px", borderRadius: "12px",
-                    background: "rgba(200,169,110,0.05)",
-                    border: "1px solid rgba(200,169,110,0.15)",
-                  }}>
-                    {data.mapType === "both" && (
-                      <p style={{ fontSize: "11px", fontWeight: 700, color: "rgba(138,175,212,0.5)",
-                        letterSpacing: "1.5px", textTransform: "uppercase", margin: "0 0 10px" }}>
-                        {label}
-                      </p>
-                    )}
-                    {title && (
-                      <p style={{
-                        fontFamily: "var(--font-playfair), Georgia, serif",
-                        fontSize: "16px", color: "#C8A96E", margin: "0 0 6px", lineHeight: 1.4,
-                      }}>
-                        {title}
-                      </p>
-                    )}
-                    {wishing && (
-                      <p style={{ fontSize: "14px", color: "rgba(138,175,212,0.6)", margin: "0 0 12px", fontStyle: "italic" }}>
-                        {wishing}
-                      </p>
-                    )}
-                    <button
-                      onClick={() => handleRegenPreview(mt as "zenith" | "fullsky")}
-                      disabled={loading}
-                      style={{
-                        background: "none", border: "1px solid rgba(200,169,110,0.25)",
-                        borderRadius: "8px", padding: "6px 14px",
-                        color: loading ? "rgba(200,169,110,0.3)" : "rgba(200,169,110,0.7)",
-                        fontSize: "12px", cursor: loading ? "not-allowed" : "pointer",
-                        transition: "all 0.2s",
-                      }}
-                    >
-                      {loading ? "Regenerating..." : "↺ Regenerate title"}
-                    </button>
-                  </div>
-                );
-              })}
-
-              {/* Proceed to payment — blocked while the preview is stale so the
-                  buyer can only pay for exactly what they see. */}
-              {preview.stale ? (
-                <div style={{
-                  width: "100%", padding: "15px 18px", borderRadius: "12px",
-                  background: "rgba(200,169,110,0.08)",
-                  border: "1px solid rgba(200,169,110,0.3)",
-                  fontSize: "13px", color: "rgba(200,169,110,0.85)",
-                  textAlign: "center", lineHeight: 1.5,
-                }}>
-                  You changed your design — tap <strong>↺ Regenerate</strong> above to
-                  refresh your preview before continuing.
-                </div>
-              ) : (
-                <motion.button
-                  onClick={onNext}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  style={{
-                    width: "100%", padding: "17px", border: "none",
-                    borderRadius: "12px",
-                    background: "linear-gradient(135deg, #C8A96E 0%, #E0C080 100%)",
-                    color: "#080E1A", fontSize: "16px", fontWeight: 700,
-                    cursor: "pointer", transition: "all 0.3s",
-                    boxShadow: "0 0 32px rgba(200,169,110,0.25)",
-                  }}
-                >
-                  Proceed to payment →
-                </motion.button>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-      </div>
+      </div>{/* end controls column */}
+      </div>{/* end step2-grid */}
 
       <style>{`
-        @media (max-width: 640px) {
-          .preview-grid {
-            grid-template-columns: 1fr !important;
+        .step2-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 32px;
+        }
+        .step2-preview {
+          order: -1;
+        }
+        @media (min-width: 900px) {
+          .step2-grid {
+            grid-template-columns: minmax(320px, 5fr) 6fr;
+            gap: 40px;
+            align-items: start;
+          }
+          .step2-preview {
+            order: 0;
+            position: sticky;
+            top: 88px;
           }
         }
       `}</style>
