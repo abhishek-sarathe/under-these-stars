@@ -259,14 +259,13 @@ export default function StarMapCanvas({ sky, settings, className, ppi = 60, exac
     // ── stars (density + magnitude sizing) ──
     const sizeBase = 5 + (settings.starSize / 100) * (25 - 5);
     // v2 density curves (canvas is the product now; legacy matplotlib untouched):
-    //  • zenith: matplotlib IGNORED the slider here (drew all above-horizon).
-    //    Now live, anchored so 50% ≈ the old all-stars look: 4.6 + 2.8·d/100
-    //    (50 → mag 6.0 ≈ everything; below 50 progressively de-clutters).
-    //  • fullsky: the whole sphere shares one disc, so the same magnitude cut
-    //    looks twice as dense — run a dimmer curve: 3.6 + 2.8·d/100
-    //    (50 → mag 5.0, was 5.3 which read as crowded; 100 → ~all).
+    //  • zenith: matplotlib IGNORED the slider here (drew all above-horizon,
+    //    which read as crowded). Curve 4.2 + 2.8·d/100 → 50% = mag 5.6 (trims
+    //    the faint speckle), 100% = everything, low end de-clutters hard.
+    //  • fullsky: the whole sphere shares one disc, so it needs a dimmer cut:
+    //    3.6 + 2.8·d/100 (50 → mag 5.0; 100 → ~all).
     const limMag = zenith
-      ? 4.6 + (settings.starDensity / 100) * 2.8
+      ? 4.2 + (settings.starDensity / 100) * 2.8
       : 3.6 + (settings.starDensity / 100) * 2.8;
     ctx.fillStyle = th.star; ctx.globalAlpha = STARS.alpha;
     for (const s of sky.stars) {
