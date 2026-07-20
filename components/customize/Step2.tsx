@@ -1359,10 +1359,13 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
           z-index: 30;
           padding: 8px 8px 12px;
           margin: 0 -8px;
-          background: #0A1322;
-          border-bottom: 1px solid rgba(255,255,255,0.06);
-          box-shadow: 0 10px 18px -10px rgba(4,8,16,0.9);
-          will-change: transform;      /* own compositor layer → no canvas repaint while scrolling under it */
+          /* Frosted glass: the theme gradient shows through (only a light tint),
+             and panel content scrolling under the narrower preview blurs into a
+             soft wash instead of a hard overlap. */
+          background: rgba(8,14,26,0.35);
+          backdrop-filter: blur(18px);
+          -webkit-backdrop-filter: blur(18px);
+          will-change: transform;
         }
         .med-canvas {
           height: 100% !important;
