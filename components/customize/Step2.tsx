@@ -602,21 +602,26 @@ function MobileEditor({
     <div>
       {/* ── Pinned zone: map switch + preview + tool strip ── */}
       <div className="med-top">
-        {data.mapType === "both" && (
-          <div style={{ display: "flex", gap: "6px", justifyContent: "center", marginBottom: "8px" }}>
-            {(["zenith", "fullsky"] as const).map(m => (
-              <button key={m} onClick={() => setMapTab(m)}
+        {/* Map identifier — two switchable chips in "both", one static chip when a
+            single plan is selected (keeps the preview's header consistent). */}
+        <div style={{ display: "flex", gap: "6px", justifyContent: "center", marginBottom: "8px" }}>
+          {(data.mapType === "both" ? (["zenith", "fullsky"] as const) : [activeMap]).map(m => {
+            const sel = activeMap === m;
+            const interactive = data.mapType === "both";
+            return (
+              <button key={m} onClick={interactive ? () => setMapTab(m) : undefined}
                 style={{
-                  padding: "7px 16px", borderRadius: "18px", border: "none", cursor: "pointer",
+                  padding: "7px 16px", borderRadius: "18px", border: "none",
+                  cursor: interactive ? "pointer" : "default",
                   fontSize: "12px", fontWeight: 700, transition: "all 0.2s",
-                  background: activeMap === m ? "#C8A96E" : "rgba(255,255,255,0.07)",
-                  color: activeMap === m ? "#080E1A" : "rgba(255,255,255,0.6)",
+                  background: sel ? "#C8A96E" : "rgba(255,255,255,0.07)",
+                  color: sel ? "#080E1A" : "rgba(255,255,255,0.6)",
                 }}>
                 {m === "zenith" ? "🔭 Your Sky" : "🌌 All Stars"}
               </button>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
         <div className="ph-no-capture" style={{ display: "flex", justifyContent: "center" }}>
           <div style={{
             position: "relative", height: "42vh", aspectRatio: "10/14",
@@ -1044,6 +1049,11 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
     (data.titleOption === "AI" ||
      data.titleOption !== "handpicked" || data.customTitle.trim() !== "");
 
+  // Selected plan — shown as a badge so the customer always knows what they're
+  // buying/editing (and which map the chip below refers to).
+  const planMeta = MAP_TYPES.find(m => m.id === data.mapType) || MAP_TYPES[0];
+  const planIcon = data.mapType === "both" ? "🔭🌌" : data.mapType === "fullsky" ? "🌌" : "🔭";
+
   // ── AI title & dedication — the ONLY server call left in the design loop.
   // /generate-title is lightweight (no render, no queue): text comes back in
   // ~1s and the canvas redraws with it instantly.
@@ -1103,6 +1113,18 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
 
       <div style={{ marginBottom: isMobile ? "16px" : "36px" }}>
+        <div style={{
+          display: "inline-flex", alignItems: "center", gap: "8px",
+          padding: "6px 14px", borderRadius: "20px", marginBottom: "14px",
+          background: "rgba(200,169,110,0.1)", border: "1px solid rgba(200,169,110,0.28)",
+        }}>
+          <span style={{ fontSize: "11px", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase", color: "rgba(138,175,212,0.6)" }}>
+            Your plan
+          </span>
+          <span style={{ fontSize: "13px", fontWeight: 700, color: "#C8A96E" }}>
+            {planIcon} {planMeta.label}
+          </span>
+        </div>
         <h1 style={{
           fontFamily: "var(--font-playfair), Georgia, serif",
           fontSize: "clamp(26px, 4vw, 34px)", fontWeight: 700,
@@ -1130,11 +1152,9 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
       <div className="step2-preview">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
           <p style={{ ...labelStyle, marginBottom: 0 }}>Live preview</p>
-          {data.mapType === "both" && (
-            <span style={{ fontSize: "11px", fontWeight: 600, color: "rgba(200,169,110,0.75)", letterSpacing: "1px", textTransform: "uppercase" }}>
-              {activeMap === "zenith" ? "Your Sky" : "All Stars"}
-            </span>
-          )}
+          <span style={{ fontSize: "11px", fontWeight: 600, color: "rgba(200,169,110,0.75)", letterSpacing: "1px", textTransform: "uppercase" }}>
+            {activeMap === "zenith" ? "Your Sky" : "All Stars"}
+          </span>
         </div>
         <div className="ph-no-capture" style={{
           position: "relative", borderRadius: "14px", overflow: "hidden",
