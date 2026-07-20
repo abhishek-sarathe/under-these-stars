@@ -549,9 +549,8 @@ function useIsMobile(breakpoint = 900): boolean {
 
 // ── Mobile editor — photo-editor pattern: pinned preview, square tool strip,
 // compact control panel below. The poster never leaves the screen while editing.
-type ToolId = "style" | "theme" | "title" | "message" | "stars" | "more";
+type ToolId = "theme" | "title" | "message" | "stars" | "more";
 const TOOLS: { id: ToolId; icon: string; label: string }[] = [
-  { id: "style",   icon: "🗺️", label: "Style" },
   { id: "theme",   icon: "🎨", label: "Theme" },
   { id: "title",   icon: "✏️", label: "Title" },
   { id: "message", icon: "💌", label: "Message" },
@@ -673,28 +672,6 @@ function MobileEditor({
       <div style={{ padding: "16px 2px 8px", display: "flex", flexDirection: "column", gap: "18px", minHeight: "180px" }}>
         {error && (
           <p style={{ fontSize: "12px", color: "#F87171", padding: "8px 12px", background: "rgba(248,113,113,0.08)", borderRadius: "8px", margin: 0 }}>{error}</p>
-        )}
-
-        {tool === "style" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-            {MAP_TYPES.map(m => (
-              <button key={m.id} onClick={() => update({ mapType: m.id as any })}
-                style={{
-                  display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px",
-                  borderRadius: "10px", cursor: "pointer", textAlign: "left", border: "none",
-                  background: data.mapType === m.id ? "rgba(200,169,110,0.1)" : "rgba(255,255,255,0.03)",
-                  outline: data.mapType === m.id ? "1px solid rgba(200,169,110,0.6)" : "1px solid rgba(255,255,255,0.08)",
-                }}>
-                <span style={{ fontSize: "14px", fontWeight: 600, color: data.mapType === m.id ? "#C8A96E" : "white", flex: 1 }}>
-                  {m.label}
-                </span>
-                <span style={{ fontSize: "11px", color: "rgba(138,175,212,0.5)" }}>{m.badge || ""}</span>
-              </button>
-            ))}
-            <p style={{ fontSize: "11px", color: "rgba(138,175,212,0.45)", margin: "4px 0 0", lineHeight: 1.5 }}>
-              {MAP_TYPES.find(m => m.id === data.mapType)?.description}
-            </p>
-          </div>
         )}
 
         {tool === "theme" && (
@@ -849,6 +826,47 @@ function MobileEditor({
       <p style={{ fontSize: "11px", color: "rgba(138,175,212,0.35)", textAlign: "center", margin: "10px 0 0" }}>
         You'll confirm the final poster before paying.
       </p>
+    </div>
+  );
+}
+
+// ── Plan selector — the single place to choose Your Sky / All Stars / Both.
+// Lives at the top of Step 2 (both layouts); the live preview shows the choice
+// instantly, so no separate "map style" control is needed in the panels. ──
+function PlanSelector({ data, update }: { data: MapFormData; update: (f: Partial<MapFormData>) => void }) {
+  const opts = [
+    { id: "zenith",  icon: "🔭", label: "Your Sky" },
+    { id: "fullsky", icon: "🌌", label: "All Stars" },
+    { id: "both",    icon: "🖼️", label: "Both" },
+  ] as const;
+  return (
+    <div>
+      <label style={labelStyle}>Your plan</label>
+      <div style={{
+        display: "flex", gap: "4px", padding: "4px", borderRadius: "12px",
+        background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
+      }}>
+        {opts.map(o => {
+          const sel = data.mapType === o.id;
+          return (
+            <button key={o.id} onClick={() => update({ mapType: o.id as any })}
+              style={{
+                flex: 1, padding: "10px 6px", borderRadius: "9px", border: "none", cursor: "pointer",
+                display: "flex", alignItems: "center", justifyContent: "center", gap: "6px",
+                fontSize: "13px", fontWeight: 700, transition: "all 0.2s", whiteSpace: "nowrap",
+                background: sel ? "#C8A96E" : "transparent",
+                color: sel ? "#080E1A" : "rgba(255,255,255,0.6)",
+              }}>
+              <span style={{ fontSize: "14px" }}>{o.icon}</span>{o.label}
+            </button>
+          );
+        })}
+      </div>
+      {data.mapType === "both" && (
+        <p style={{ fontSize: "12px", color: "rgba(200,169,110,0.65)", margin: "8px 0 0", lineHeight: 1.4 }}>
+          💡 Get both styles — decide which to print or gift after you see them.
+        </p>
+      )}
     </div>
   );
 }
@@ -1049,10 +1067,6 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
     (data.titleOption === "AI" ||
      data.titleOption !== "handpicked" || data.customTitle.trim() !== "");
 
-  // Selected plan — shown as a badge so the customer always knows what they're
-  // buying/editing (and which map the chip below refers to).
-  const planMeta = MAP_TYPES.find(m => m.id === data.mapType) || MAP_TYPES[0];
-  const planIcon = data.mapType === "both" ? "🔭🌌" : data.mapType === "fullsky" ? "🌌" : "🔭";
 
   // ── AI title & dedication — the ONLY server call left in the design loop.
   // /generate-title is lightweight (no render, no queue): text comes back in
@@ -1112,19 +1126,7 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
 
-      <div style={{ marginBottom: isMobile ? "16px" : "36px" }}>
-        <div style={{
-          display: "inline-flex", alignItems: "center", gap: "8px",
-          padding: "6px 14px", borderRadius: "20px", marginBottom: "14px",
-          background: "rgba(200,169,110,0.1)", border: "1px solid rgba(200,169,110,0.28)",
-        }}>
-          <span style={{ fontSize: "11px", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase", color: "rgba(138,175,212,0.6)" }}>
-            Your plan
-          </span>
-          <span style={{ fontSize: "13px", fontWeight: 700, color: "#C8A96E" }}>
-            {planIcon} {planMeta.label}
-          </span>
-        </div>
+      <div style={{ marginBottom: isMobile ? "14px" : "24px" }}>
         <h1 style={{
           fontFamily: "var(--font-playfair), Georgia, serif",
           fontSize: "clamp(26px, 4vw, 34px)", fontWeight: 700,
@@ -1133,6 +1135,11 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
         <p style={{ fontSize: "15px", color: "rgba(138,175,212,0.6)", lineHeight: 1.6 }}>
           Every change updates your poster instantly.
         </p>
+      </div>
+
+      {/* Plan selection lives here only — freed from the customization panels */}
+      <div style={{ marginBottom: isMobile ? "14px" : "28px" }}>
+        <PlanSelector data={data} update={updateStale} />
       </div>
 
       {isMobile ? (
@@ -1202,59 +1209,7 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
 
       {/* ── CONTROLS column ── */}
       <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
-
-        {/* ── Map type ─────────────────────────────────── */}
-        <div>
-          <label style={labelStyle}>Map style</label>
-          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            {MAP_TYPES.map(m => (
-              <button key={m.id} onClick={() => updateStale({ mapType: m.id as any })}
-                style={{
-                  display: "flex", alignItems: "flex-start", gap: "14px",
-                  padding: "14px 16px", borderRadius: "12px", cursor: "pointer",
-                  textAlign: "left", transition: "all 0.2s", border: "none",
-                  background: data.mapType === m.id ? "rgba(200,169,110,0.08)" : "rgba(255,255,255,0.03)",
-                  outline: data.mapType === m.id ? "1px solid rgba(200,169,110,0.6)" : "1px solid rgba(255,255,255,0.08)",
-                }}>
-                <div style={{
-                  width: "18px", height: "18px", borderRadius: "50%", flexShrink: 0, marginTop: "2px",
-                  border: data.mapType === m.id ? "none" : "1.5px solid rgba(255,255,255,0.2)",
-                  background: data.mapType === m.id ? "#C8A96E" : "transparent",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                }}>
-                  {data.mapType === m.id && <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#080E1A" }} />}
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-                    <span style={{ fontSize: "15px", fontWeight: 600, color: data.mapType === m.id ? "#C8A96E" : "white" }}>
-                      {m.label}
-                    </span>
-                    {m.badge && (
-                      <span style={{
-                        fontSize: "10px", fontWeight: 700, padding: "2px 8px",
-                        background: "rgba(138,175,212,0.1)", border: "1px solid rgba(138,175,212,0.25)",
-                        borderRadius: "20px", color: "#8AAFD4",
-                      }}>{m.badge}</span>
-                    )}
-                  </div>
-                  <p style={{ fontSize: "13px", color: "rgba(138,175,212,0.55)", margin: 0, lineHeight: 1.5 }}>
-                    {m.description}
-                  </p>
-                  {m.hint && data.mapType === m.id && (
-                    <p style={{
-                      fontSize: "12px", color: "rgba(200,169,110,0.6)",
-                      margin: "6px 0 0", lineHeight: 1.5,
-                      padding: "6px 10px", background: "rgba(200,169,110,0.06)",
-                      borderRadius: "6px", borderLeft: "2px solid rgba(200,169,110,0.3)",
-                    }}>
-                      💡 {m.hint}
-                    </p>
-                  )}
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
+        {/* Map style lives in the PlanSelector at the top now — not repeated here. */}
 
         {/* ── Per-map customization tabs (shown when both selected) ── */}
         {data.mapType === "both" ? (
