@@ -216,6 +216,55 @@ function Toggle({ label, value, onChange, note }: { label: string; value: boolea
   );
 }
 
+// ── Theme tiles — flat colour rectangles, name set in the theme's title colour ──
+function ThemeTiles({ suffix, data, update }: {
+  suffix: string; data: MapFormData; update: (f: Partial<MapFormData>) => void;
+}) {
+  const themeKey = `theme_${suffix}` as any;
+  const theme = (data as any)[themeKey] || data.theme || "Dark Navy";
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
+      {THEMES.map(t => {
+        const tc = THEME_COLORS[t.id] || THEME_COLORS["Dark Navy"];
+        const sel = theme === t.id;
+        return (
+          <button key={t.id}
+            onClick={() => {
+              posthog.capture("theme_selected", { theme: t.id });
+              update({
+                [themeKey]: t.id,
+                // Clear custom colors so new theme defaults take effect
+                [`titleColor_${suffix}`]: undefined,
+                [`occasionColor_${suffix}`]: undefined,
+                [`constColor_${suffix}`]: undefined,
+                [`bgColor_${suffix}`]: undefined,
+              } as any);
+            }}
+            style={{
+              padding: "18px 6px", borderRadius: "10px", cursor: "pointer",
+              background: t.bg, position: "relative", transition: "all 0.2s",
+              border: sel ? "2px solid #C8A96E" : "1.5px solid rgba(255,255,255,0.12)",
+              boxShadow: sel ? "0 0 12px rgba(200,169,110,0.25)" : "none",
+            }}>
+            <span style={{
+              fontSize: "12px", fontWeight: 700, color: tc.title,
+              letterSpacing: "0.3px", lineHeight: 1.2, display: "block",
+            }}>{t.id}</span>
+            {sel && (
+              <div style={{
+                position: "absolute", top: "5px", right: "5px",
+                width: "15px", height: "15px", borderRadius: "50%",
+                background: "#C8A96E", display: "flex", alignItems: "center",
+                justifyContent: "center", fontSize: "9px", color: "#080E1A", fontWeight: 800,
+              }}>✓</div>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 // ── Tier 1 per-map panel ─────────────────────────────────────
 function Tier1Panel({ suffix, data, update, titles, occasion }: {
   suffix: string;
@@ -240,55 +289,10 @@ function Tier1Panel({ suffix, data, update, titles, occasion }: {
 
   return (
     <>
-      {/* Color theme */}
+      {/* Color theme — flat tiles, live canvas preview shows the result instantly */}
       <div>
         <label style={labelStyle}>Color theme</label>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
-          {THEMES.map(t => (
-            <button
-              key={t.id}
-              onClick={() => {
-                posthog.capture("theme_selected", { theme: t.id });
-                update({
-                  [themeKey]: t.id,
-                  // Clear custom colors so new theme defaults take effect
-                  [`titleColor_${suffix}`]: undefined,
-                  [`occasionColor_${suffix}`]: undefined,
-                  [`constColor_${suffix}`]: undefined,
-                  [`bgColor_${suffix}`]: undefined,
-                } as any);
-              }}
-              style={{
-                padding: "14px 10px", borderRadius: "12px", cursor: "pointer",
-                background: t.bg, position: "relative",
-                border: theme === t.id ? "2px solid #C8A96E" : "1.5px solid rgba(255,255,255,0.08)",
-                display: "flex", flexDirection: "column", alignItems: "center", gap: "8px",
-                transition: "all 0.2s",
-              }}>
-              <div style={{
-                width: "100%", aspectRatio: "3 / 4", borderRadius: "8px",
-                overflow: "hidden", background: t.bg,
-                border: `1px solid ${t.lines}40`,
-              }}>
-                <img src={suffix === "fullsky" ? t.thumbF : t.thumb} alt=""
-                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-              </div>
-              <span style={{
-                fontSize: "10px", fontWeight: theme === t.id ? 700 : 500,
-                color: theme === t.id ? "#C8A96E" : t.stars,
-                opacity: theme === t.id ? 1 : 0.7, letterSpacing: "0.3px",
-              }}>{t.id}</span>
-              {theme === t.id && (
-                <div style={{
-                  position: "absolute", top: "6px", right: "6px",
-                  width: "16px", height: "16px", borderRadius: "50%",
-                  background: "#C8A96E", display: "flex", alignItems: "center",
-                  justifyContent: "center", fontSize: "9px", color: "#080E1A", fontWeight: 800,
-                }}>✓</div>
-              )}
-            </button>
-          ))}
-        </div>
+        <ThemeTiles suffix={suffix} data={data} update={update} />
       </div>
 
       {/* Poster title */}
@@ -530,6 +534,320 @@ function CustomizationPanel({
   );
 }
 
+// ── Mobile detection (component-level so only ONE canvas mounts) ──
+function useIsMobile(breakpoint = 900): boolean {
+  const [mobile, setMobile] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.matchMedia(`(max-width: ${breakpoint - 1}px)`).matches : false);
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
+    const fn = (e: MediaQueryListEvent) => setMobile(e.matches);
+    mq.addEventListener("change", fn);
+    return () => mq.removeEventListener("change", fn);
+  }, [breakpoint]);
+  return mobile;
+}
+
+// ── Mobile editor — photo-editor pattern: pinned preview, square tool strip,
+// compact control panel below. The poster never leaves the screen while editing.
+type ToolId = "style" | "theme" | "title" | "message" | "stars" | "more";
+const TOOLS: { id: ToolId; icon: string; label: string }[] = [
+  { id: "style",   icon: "🗺️", label: "Style" },
+  { id: "theme",   icon: "🎨", label: "Theme" },
+  { id: "title",   icon: "✏️", label: "Title" },
+  { id: "message", icon: "💌", label: "Message" },
+  { id: "stars",   icon: "✨", label: "Stars" },
+  { id: "more",    icon: "⚙️", label: "More" },
+];
+
+function MobileEditor({
+  data, update, sky, skyError, liveSettings, onRendered, activeMap, setMapTab,
+  generateAiTitle, titleLoading, error, canProceed, onBack, onNext, onReset, titles, occasion,
+}: {
+  data: MapFormData;
+  update: (f: Partial<MapFormData>) => void;
+  sky: SkyData | null;
+  skyError: string;
+  liveSettings: StarMapSettings;
+  onRendered: () => void;
+  activeMap: "zenith" | "fullsky";
+  setMapTab: (m: "zenith" | "fullsky") => void;
+  generateAiTitle: (m: "zenith" | "fullsky") => void;
+  titleLoading: Record<string, boolean>;
+  error: string;
+  canProceed: boolean;
+  onBack: () => void;
+  onNext: () => void;
+  onReset: () => void;
+  titles: string[];
+  occasion: string;
+}) {
+  const [tool, setTool] = useState<ToolId>("theme");
+  const suffix = activeMap;
+  const g = (key: string) => {
+    const s = (data as any)[`${key}_${suffix}`];
+    return s !== undefined ? s : (data as any)[key];
+  };
+  const k = (key: string) => `${key}_${suffix}` as any;
+  const tc = THEME_COLORS[g("theme") || "Dark Navy"] || THEME_COLORS["Dark Navy"];
+  const titleOption = g("titleOption") || "AI";
+  const chip = (sel: boolean): React.CSSProperties => ({
+    padding: "8px 12px", borderRadius: "9px", cursor: "pointer", border: "none",
+    fontSize: "13px", fontWeight: 600, transition: "all 0.2s", whiteSpace: "nowrap",
+    background: sel ? "rgba(200,169,110,0.15)" : "rgba(255,255,255,0.05)",
+    color: sel ? "#C8A96E" : "rgba(255,255,255,0.55)",
+    outline: sel ? "1px solid rgba(200,169,110,0.5)" : "1px solid rgba(255,255,255,0.08)",
+  });
+
+  return (
+    <div>
+      {/* ── Pinned zone: map switch + preview + tool strip ── */}
+      <div className="med-top">
+        {data.mapType === "both" && (
+          <div style={{ display: "flex", gap: "6px", justifyContent: "center", marginBottom: "8px" }}>
+            {(["zenith", "fullsky"] as const).map(m => (
+              <button key={m} onClick={() => setMapTab(m)}
+                style={{
+                  padding: "7px 16px", borderRadius: "18px", border: "none", cursor: "pointer",
+                  fontSize: "12px", fontWeight: 700, transition: "all 0.2s",
+                  background: activeMap === m ? "#C8A96E" : "rgba(255,255,255,0.07)",
+                  color: activeMap === m ? "#080E1A" : "rgba(255,255,255,0.6)",
+                }}>
+                {m === "zenith" ? "🔭 Your Sky" : "🌌 All Stars"}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="ph-no-capture" style={{ display: "flex", justifyContent: "center" }}>
+          <div style={{
+            position: "relative", height: "42vh", aspectRatio: "10/14",
+            borderRadius: "12px", overflow: "hidden",
+            border: "1px solid rgba(255,255,255,0.12)", background: "#0C1624",
+          }}>
+            <StarMapCanvas sky={sky} settings={liveSettings} onRendered={onRendered}
+              className="med-canvas" />
+            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+              <span style={{
+                transform: "rotate(-30deg)", fontSize: "11px", fontWeight: 700,
+                color: "rgba(255,255,255,0.13)", letterSpacing: "4px", textTransform: "uppercase", whiteSpace: "nowrap",
+              }}>PREVIEW</span>
+            </div>
+            {!sky && !skyError && (
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.5)" }}>Computing your sky…</p>
+              </div>
+            )}
+            {skyError && (
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: "18px" }}>
+                <p style={{ fontSize: "12px", color: "#F87171", textAlign: "center", lineHeight: 1.5 }}>{skyError}</p>
+              </div>
+            )}
+          </div>
+        </div>
+        {/* Tool strip */}
+        <div style={{ display: "flex", justifyContent: "space-between", gap: "6px", marginTop: "10px" }}>
+          {TOOLS.map(t => (
+            <button key={t.id} onClick={() => setTool(t.id)}
+              style={{
+                flex: 1, padding: "8px 2px 6px", borderRadius: "10px", border: "none", cursor: "pointer",
+                display: "flex", flexDirection: "column", alignItems: "center", gap: "2px",
+                transition: "all 0.2s",
+                background: tool === t.id ? "rgba(200,169,110,0.15)" : "rgba(255,255,255,0.04)",
+                outline: tool === t.id ? "1px solid rgba(200,169,110,0.5)" : "1px solid rgba(255,255,255,0.06)",
+              }}>
+              <span style={{ fontSize: "17px", lineHeight: 1 }}>{t.icon}</span>
+              <span style={{
+                fontSize: "9px", fontWeight: 700, letterSpacing: "0.3px",
+                color: tool === t.id ? "#C8A96E" : "rgba(255,255,255,0.5)",
+              }}>{t.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Active tool panel ── */}
+      <div style={{ padding: "16px 2px 8px", display: "flex", flexDirection: "column", gap: "18px", minHeight: "180px" }}>
+        {error && (
+          <p style={{ fontSize: "12px", color: "#F87171", padding: "8px 12px", background: "rgba(248,113,113,0.08)", borderRadius: "8px", margin: 0 }}>{error}</p>
+        )}
+
+        {tool === "style" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            {MAP_TYPES.map(m => (
+              <button key={m.id} onClick={() => update({ mapType: m.id as any })}
+                style={{
+                  display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px",
+                  borderRadius: "10px", cursor: "pointer", textAlign: "left", border: "none",
+                  background: data.mapType === m.id ? "rgba(200,169,110,0.1)" : "rgba(255,255,255,0.03)",
+                  outline: data.mapType === m.id ? "1px solid rgba(200,169,110,0.6)" : "1px solid rgba(255,255,255,0.08)",
+                }}>
+                <span style={{ fontSize: "14px", fontWeight: 600, color: data.mapType === m.id ? "#C8A96E" : "white", flex: 1 }}>
+                  {m.label}
+                </span>
+                <span style={{ fontSize: "11px", color: "rgba(138,175,212,0.5)" }}>{m.badge || ""}</span>
+              </button>
+            ))}
+            <p style={{ fontSize: "11px", color: "rgba(138,175,212,0.45)", margin: "4px 0 0", lineHeight: 1.5 }}>
+              {MAP_TYPES.find(m => m.id === data.mapType)?.description}
+            </p>
+          </div>
+        )}
+
+        {tool === "theme" && (
+          <>
+            <ThemeTiles suffix={suffix} data={data} update={update} />
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <ColorPicker label="Background" value={g("bgColor") || tc.bg} onChange={v => update({ [k("bgColor")]: v } as any)} />
+              <ColorPicker label="Title color" value={g("titleColor") || tc.title} onChange={v => update({ [k("titleColor")]: v } as any)} />
+              <ColorPicker label="Dedication color" value={g("occasionColor") || tc.occasion} onChange={v => update({ [k("occasionColor")]: v } as any)} />
+              <ColorPicker label="Constellation lines" value={g("constColor") || tc.constellation} onChange={v => update({ [k("constColor")]: v } as any)} />
+            </div>
+          </>
+        )}
+
+        {tool === "title" && (
+          <>
+            <div style={{ display: "flex", gap: "6px" }}>
+              {[{ id: "AI", label: "AI ✨" }, { id: "handpicked", label: "Handpicked" }, { id: "custom", label: "My own" }].map(o => (
+                <button key={o.id} onClick={() => update({ [k("titleOption")]: o.id } as any)} style={{ ...chip(titleOption === o.id), flex: 1 }}>
+                  {o.label}
+                </button>
+              ))}
+            </div>
+            {titleOption === "AI" && (
+              <button onClick={() => generateAiTitle(activeMap)} disabled={!!titleLoading[activeMap]}
+                style={{
+                  padding: "12px", borderRadius: "10px", border: "1px solid rgba(200,169,110,0.35)",
+                  background: "rgba(200,169,110,0.08)", cursor: titleLoading[activeMap] ? "wait" : "pointer",
+                  color: "#C8A96E", fontSize: "14px", fontWeight: 600,
+                }}>
+                {titleLoading[activeMap] ? "Writing your title…" : `✨ New AI title for your ${occasion.toLowerCase()}`}
+              </button>
+            )}
+            {titleOption === "handpicked" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                {titles.map(t => (
+                  <button key={t} onClick={() => update({ [k("customTitle")]: t } as any)}
+                    style={{
+                      padding: "10px 14px", borderRadius: "9px", cursor: "pointer", textAlign: "left",
+                      fontSize: "13px", border: "none", fontFamily: "var(--font-playfair), Georgia, serif",
+                      background: g("customTitle") === t ? "rgba(200,169,110,0.1)" : "rgba(255,255,255,0.03)",
+                      color: g("customTitle") === t ? "#C8A96E" : "rgba(255,255,255,0.75)",
+                      outline: g("customTitle") === t ? "1px solid rgba(200,169,110,0.5)" : "1px solid rgba(255,255,255,0.07)",
+                    }}>{t}</button>
+                ))}
+              </div>
+            )}
+            {titleOption === "custom" && (
+              <input style={inputStyle} placeholder='"The Night Everything Changed"'
+                value={g("customTitle") || ""} onChange={e => update({ [k("customTitle")]: e.target.value } as any)} />
+            )}
+            <div>
+              <label style={{ ...labelStyle, marginBottom: "8px" }}>Title font</label>
+              <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "4px" }}>
+                {TITLE_FONTS.map(f => (
+                  <button key={f.id} onClick={() => update({ [k("titleFont")]: f.id } as any)}
+                    style={{ ...chip((g("titleFont") || "Playfair Display") === f.id), fontFamily: `'${f.id}', serif`, fontSize: "14px" }}>
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {tool === "message" && (
+          <>
+            <div>
+              <label style={{ ...labelStyle, marginBottom: "8px" }}>
+                Dedication line <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0, fontSize: "11px", color: "rgba(138,175,212,0.4)" }}>optional</span>
+              </label>
+              <input style={inputStyle} placeholder='e.g. "Happy Birthday!" — AI writes one if blank'
+                value={g("wishingText") || ""} onChange={e => update({ [k("wishingText")]: e.target.value } as any)} />
+            </div>
+            <div>
+              <label style={{ ...labelStyle, marginBottom: "8px" }}>Dedication font</label>
+              <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "4px" }}>
+                {OCCASION_FONTS.map(f => (
+                  <button key={f.id} onClick={() => update({ [k("occasionFont")]: f.id } as any)}
+                    style={{ ...chip((g("occasionFont") || "Alex Brush") === f.id), fontFamily: `'${f.id}', cursive`, fontSize: "16px" }}>
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {tool === "stars" && (
+          <>
+            <SliderField label="Star density" value={g("starDensity") ?? 50} min={0} max={100} step={5}
+              onChange={v => update({ [k("starDensity")]: v } as any)} formatLabel={v => v + "%"} />
+            <SliderField label="Star size" value={g("starSize") ?? 50} min={0} max={100} step={5}
+              onChange={v => update({ [k("starSize")]: v } as any)} formatLabel={v => v + "%"} />
+            <Toggle label="Constellation lines" value={g("showConstellations") ?? true} onChange={v => update({ [k("showConstellations")]: v } as any)} />
+            <Toggle label="Constellation labels" value={g("showConstellationLabels") ?? true} onChange={v => update({ [k("showConstellationLabels")]: v } as any)} />
+            <Toggle label="Named star labels" value={g("showStarLabels") ?? true} onChange={v => update({ [k("showStarLabels")]: v } as any)} />
+            <Toggle label="Backlit halo" value={g("showHalo") ?? true} onChange={v => update({ [k("showHalo")]: v } as any)} />
+          </>
+        )}
+
+        {tool === "more" && (
+          <>
+            <SliderField label="Sun size" value={g("sunSize") ?? 50} min={0} max={100} step={5}
+              onChange={v => update({ [k("sunSize")]: v } as any)} formatLabel={v => v + "%"} />
+            <SliderField label="Moon size" value={g("moonSize") ?? 50} min={0} max={100} step={5}
+              onChange={v => update({ [k("moonSize")]: v } as any)} formatLabel={v => v + "%"} />
+            <SliderField label="Planet size" value={g("planetSize") ?? 50} min={0} max={100} step={5}
+              onChange={v => update({ [k("planetSize")]: v } as any)} formatLabel={v => v + "%"} />
+            <Toggle label="Planet names" value={g("showPlanetNames") ?? true} onChange={v => update({ [k("showPlanetNames")]: v } as any)} />
+            <Toggle label="Sun label" value={g("showSunLabel") ?? true} onChange={v => update({ [k("showSunLabel")]: v } as any)} />
+            <Toggle label="Moon label" value={g("showMoonLabel") ?? true} onChange={v => update({ [k("showMoonLabel")]: v } as any)} />
+            {activeMap === "fullsky" && (
+              <>
+                <Toggle label="Horizon labels" value={g("showHorizonLabels") ?? true} onChange={v => update({ [k("showHorizonLabels")]: v } as any)} />
+                <Toggle label="Rising & setting labels" value={g("showRisingLabels") ?? true} onChange={v => update({ [k("showRisingLabels")]: v } as any)} />
+              </>
+            )}
+            <div>
+              <label style={{ ...labelStyle, marginBottom: "8px" }}>Location format</label>
+              <select style={selectStyle} value={g("locationFormat") || "City, State, Country"}
+                onChange={e => update({ [k("locationFormat")]: e.target.value } as any)}>
+                {LOCATION_FORMATS.map(f => <option key={f} value={f} style={{ background: "#1B2D4F" }}>{f}</option>)}
+              </select>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* ── Footer ── */}
+      <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
+        <button onClick={onBack}
+          style={{ padding: "14px 18px", background: "transparent", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "12px", color: "rgba(255,255,255,0.6)", fontSize: "14px", cursor: "pointer" }}>
+          ←
+        </button>
+        <button onClick={onReset}
+          style={{ padding: "14px 16px", background: "transparent", border: "1px solid rgba(248,113,113,0.25)", borderRadius: "12px", color: "rgba(248,113,113,0.7)", fontSize: "13px", cursor: "pointer" }}>
+          Reset
+        </button>
+        <motion.button onClick={() => canProceed && onNext()} disabled={!canProceed}
+          whileTap={canProceed ? { scale: 0.98 } : {}}
+          style={{
+            flex: 1, padding: "15px", border: "none", borderRadius: "12px",
+            background: !canProceed ? "rgba(255,255,255,0.08)" : "linear-gradient(135deg, #C8A96E 0%, #E0C080 100%)",
+            color: !canProceed ? "rgba(255,255,255,0.25)" : "#080E1A",
+            fontSize: "15px", fontWeight: 700, cursor: !canProceed ? "not-allowed" : "pointer",
+            boxShadow: canProceed ? "0 0 24px rgba(200,169,110,0.25)" : "none",
+          }}>
+          Proceed to payment →
+        </motion.button>
+      </div>
+      <p style={{ fontSize: "11px", color: "rgba(138,175,212,0.35)", textAlign: "center", margin: "10px 0 0" }}>
+        You'll confirm the final poster before paying.
+      </p>
+    </div>
+  );
+}
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 // ── Display-string helpers for the live canvas ──────────────────────────────
@@ -560,6 +878,7 @@ function formatLocation(city: string, lat: number | null, lon: number | null, fm
 }
 
 export default function Step2({ data, update, preview, setPreview, onBack, onNext }: Props) {
+  const isMobile = useIsMobile();
   const [mapTab, setMapTab] = useState<"zenith" | "fullsky">("zenith");
   const [titleLoading, setTitleLoading]         = useState<Record<string, boolean>>({});
   const [error, setError]                       = useState("");
@@ -783,7 +1102,7 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
 
-      <div style={{ marginBottom: "36px" }}>
+      <div style={{ marginBottom: isMobile ? "16px" : "36px" }}>
         <h1 style={{
           fontFamily: "var(--font-playfair), Georgia, serif",
           fontSize: "clamp(26px, 4vw, 34px)", fontWeight: 700,
@@ -794,6 +1113,17 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
         </p>
       </div>
 
+      {isMobile ? (
+        <MobileEditor
+          data={data} update={updateStale}
+          sky={sky} skyError={skyError} liveSettings={liveSettings} onRendered={handleRendered}
+          activeMap={activeMap} setMapTab={setMapTab}
+          generateAiTitle={generateAiTitle} titleLoading={titleLoading}
+          error={error} canProceed={canProceed}
+          onBack={onBack} onNext={onNext} onReset={resetStep2}
+          titles={titles} occasion={data.occasion}
+        />
+      ) : (
       <div className="step2-grid">
 
       {/* ── LIVE PREVIEW — sticky on desktop, first on mobile ── */}
@@ -1019,7 +1349,8 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
         </p>
 
       </div>{/* end controls column */}
-      </div>{/* end step2-grid */}
+      </div>
+      )}{/* end desktop layout */}
 
       <style>{`
         .step2-grid {
@@ -1041,6 +1372,22 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
             position: sticky;
             top: 88px;
           }
+        }
+        /* Mobile editor: preview + tool strip stay pinned while the panel scrolls */
+        .med-top {
+          position: sticky;
+          top: 56px;
+          z-index: 30;
+          padding: 8px 8px 12px;
+          margin: 0 -8px;
+          background: #0A1322;
+          border-bottom: 1px solid rgba(255,255,255,0.06);
+          box-shadow: 0 10px 18px -10px rgba(4,8,16,0.9);
+        }
+        .med-canvas {
+          height: 100% !important;
+          width: auto !important;
+          display: block;
         }
       `}</style>
     </motion.div>
