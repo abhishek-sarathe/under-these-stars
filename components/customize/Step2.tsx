@@ -1357,8 +1357,12 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
           position: sticky;
           top: 56px;
           z-index: 30;
-          padding: 8px 8px 12px;
-          margin: 0 -8px;
+          /* Full-bleed to the screen edges (breaks out of the 24px page gutter),
+             so the frosted panel has no side gaps; inner padding keeps the map +
+             controls aligned to the page content. */
+          width: 100vw;
+          margin-inline: calc(50% - 50vw);
+          padding: 8px 24px 12px;
           /* Frosted glass: the theme gradient shows through (only a light tint),
              and panel content scrolling under the narrower preview blurs into a
              soft wash instead of a hard overlap. */
