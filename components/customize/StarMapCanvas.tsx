@@ -139,6 +139,12 @@ export default function StarMapCanvas({ sky, settings, className, ppi = 60, exac
   }, []);
 
   useEffect(() => {
+    // Coalesce redraws into one per animation frame. A slider drag fires many
+    // settings updates per second; without this each one runs the full (heavy)
+    // star + collision-label draw synchronously, stalling scroll and the slider.
+    // rAF collapses a burst of changes into a single draw, keeping touch smooth.
+    let raf = 0;
+    const draw = () => {
     const canvas = ref.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -643,7 +649,10 @@ export default function StarMapCanvas({ sky, settings, className, ppi = 60, exac
 
     // Complete draw (sky present, fonts loaded) — signal the render worker.
     if (fontsReady && onRendered) onRendered();
+    };
 
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
   }, [sky, settings, fontsReady, ppi, exactPixels, onRendered]);
 
   return <canvas ref={ref} className={className} />;

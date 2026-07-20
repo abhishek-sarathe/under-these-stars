@@ -48,7 +48,7 @@ const INITIAL: MapFormData = {
   date: "",
   hour: 12,
   minute: 0,
-  ampm: "PM",
+  ampm: "AM",   // 12:00 AM = midnight — matches the "pick midnight" hint in Step 1
   occasion: "Birthday",
   customOccasion: "",
   name: "",

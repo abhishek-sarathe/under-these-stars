@@ -188,7 +188,11 @@ function SliderField({ label, value, min, max, step, onChange, formatLabel }: {
       </div>
       <input type="range" min={min} max={max} step={step} value={value}
         onChange={e => onChange(Number(e.target.value))}
-        style={{ width: "100%", accentColor: "#C8A96E", cursor: "pointer" }} />
+        style={{
+          width: "100%", accentColor: "#C8A96E", cursor: "pointer",
+          height: "26px",              // taller = easier touch target
+          touchAction: "pan-y",        // vertical drags scroll the page; horizontal moves the slider
+        }} />
     </div>
   );
 }
@@ -1358,6 +1362,7 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
           background: #0A1322;
           border-bottom: 1px solid rgba(255,255,255,0.06);
           box-shadow: 0 10px 18px -10px rgba(4,8,16,0.9);
+          will-change: transform;      /* own compositor layer → no canvas repaint while scrolling under it */
         }
         .med-canvas {
           height: 100% !important;
