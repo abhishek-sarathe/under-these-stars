@@ -10,6 +10,7 @@ import type { MapFormData, PreviewState } from "./CustomizeFlow";
 import { INITIAL_PREVIEW } from "./CustomizeFlow";
 import posthog from "posthog-js";
 import StarMapCanvas, { type SkyData, type StarMapSettings } from "./StarMapCanvas";
+import { GoldIcon, type GoldIconName } from "./GoldIcon";
 
 type Props = {
   data: MapFormData;
@@ -304,7 +305,7 @@ function Tier1Panel({ suffix, data, update, titles, occasion }: {
         <label style={labelStyle}>Poster title</label>
         <div style={{ display: "flex", gap: "8px", marginBottom: "14px" }}>
           {[
-            { id: "AI",         label: "AI magic ✨" },
+            { id: "AI",         label: "AI magic ✦" },
             { id: "handpicked", label: "Handpicked" },
             { id: "custom",     label: "Write my own" },
           ].map(opt => (
@@ -325,7 +326,7 @@ function Tier1Panel({ suffix, data, update, titles, occasion }: {
               <div style={{ padding: "14px 16px", borderRadius: "10px", background: "rgba(200,169,110,0.06)", border: "1px solid rgba(200,169,110,0.15)" }}>
                 <p style={{ fontSize: "14px", color: "rgba(138,175,212,0.7)", margin: 0, lineHeight: 1.6 }}>
                   We'll write a poetic, personalised title for your{" "}
-                  <span style={{ color: "#C8A96E" }}>{occasion.toLowerCase()}</span> poster — it appears on the preview instantly. Want another? Tap ✨ New AI title.
+                  <span style={{ color: "#C8A96E" }}>{occasion.toLowerCase()}</span> poster — it appears on the preview instantly. Want another? Tap ✦ New AI title.
                 </p>
               </div>
             </motion.div>
@@ -486,7 +487,7 @@ function CustomizationPanel({
       </ExpandSection>
 
       {/* Tier 3 */}
-      <ExpandSection title="🔭 For the truly obsessed" subtitle="We already picked the best settings — but we respect your curiosity">
+      <ExpandSection title="✦ For the truly obsessed" subtitle="We already picked the best settings — but we respect your curiosity">
 
         <p style={{
           fontSize: "13px", color: "rgba(138,175,212,0.5)", lineHeight: 1.6,
@@ -494,7 +495,7 @@ function CustomizationPanel({
           borderRadius: "8px", border: "1px solid rgba(200,169,110,0.1)", margin: 0,
         }}>
           Honestly? Our defaults look better than anything you'll tweak here.
-          But since you opened this — you've earned it. 🏆
+          But since you opened this — you've earned it. <span style={{ color: "#C8A96E" }}>✦</span>
         </p>
 
         <SliderField label="Star size" value={(data as any)[starSizeKey] ?? 50}
@@ -554,12 +555,12 @@ function useIsMobile(breakpoint = 900): boolean {
 // ── Mobile editor — photo-editor pattern: pinned preview, square tool strip,
 // compact control panel below. The poster never leaves the screen while editing.
 type ToolId = "theme" | "title" | "message" | "stars" | "more";
-const TOOLS: { id: ToolId; icon: string; label: string }[] = [
-  { id: "theme",   icon: "🎨", label: "Theme" },
-  { id: "title",   icon: "✏️", label: "Title" },
-  { id: "message", icon: "💌", label: "Message" },
-  { id: "stars",   icon: "✨", label: "Stars" },
-  { id: "more",    icon: "⚙️", label: "More" },
+const TOOLS: { id: ToolId; icon: GoldIconName; label: string }[] = [
+  { id: "theme",   icon: "theme",   label: "Theme" },
+  { id: "title",   icon: "title",   label: "Title" },
+  { id: "message", icon: "message", label: "Message" },
+  { id: "stars",   icon: "stars",   label: "Stars" },
+  { id: "more",    icon: "more",    label: "More" },
 ];
 
 function MobileEditor({
@@ -616,11 +617,13 @@ function MobileEditor({
                 style={{
                   padding: "7px 16px", borderRadius: "18px", border: "none",
                   cursor: interactive ? "pointer" : "default",
+                  display: "flex", alignItems: "center", gap: "6px",
                   fontSize: "12px", fontWeight: 700, transition: "all 0.2s",
                   background: sel ? "#C8A96E" : "rgba(255,255,255,0.07)",
                   color: sel ? "#080E1A" : "rgba(255,255,255,0.6)",
                 }}>
-                {m === "zenith" ? "🔭 Your Sky" : "🌌 All Stars"}
+                <GoldIcon name={m === "zenith" ? "telescope" : "allstars"} size={14} color={sel ? "#080E1A" : "#C8A96E"} />
+                {m === "zenith" ? "Your Sky" : "All Stars"}
               </button>
             );
           })}
@@ -662,7 +665,7 @@ function MobileEditor({
                 background: tool === t.id ? "rgba(200,169,110,0.15)" : "rgba(255,255,255,0.04)",
                 outline: tool === t.id ? "1px solid rgba(200,169,110,0.5)" : "1px solid rgba(255,255,255,0.06)",
               }}>
-              <span style={{ fontSize: "17px", lineHeight: 1 }}>{t.icon}</span>
+              <GoldIcon name={t.icon} size={19} color="#C8A96E" />
               <span style={{
                 fontSize: "9px", fontWeight: 700, letterSpacing: "0.3px",
                 color: tool === t.id ? "#C8A96E" : "rgba(255,255,255,0.5)",
@@ -693,7 +696,7 @@ function MobileEditor({
         {tool === "title" && (
           <>
             <div style={{ display: "flex", gap: "6px" }}>
-              {[{ id: "AI", label: "AI ✨" }, { id: "handpicked", label: "Handpicked" }, { id: "custom", label: "My own" }].map(o => (
+              {[{ id: "AI", label: "AI ✦" }, { id: "handpicked", label: "Handpicked" }, { id: "custom", label: "My own" }].map(o => (
                 <button key={o.id} onClick={() => update({ [k("titleOption")]: o.id } as any)} style={{ ...chip(titleOption === o.id), flex: 1 }}>
                   {o.label}
                 </button>
@@ -706,7 +709,7 @@ function MobileEditor({
                   background: "rgba(200,169,110,0.08)", cursor: titleLoading[activeMap] ? "wait" : "pointer",
                   color: "#C8A96E", fontSize: "14px", fontWeight: 600,
                 }}>
-                {titleLoading[activeMap] ? "Writing your title…" : `✨ New AI title for your ${occasion.toLowerCase()}`}
+                {titleLoading[activeMap] ? "Writing your title…" : `✦ New AI title for your ${occasion.toLowerCase()}`}
               </button>
             )}
             {titleOption === "handpicked" && (
@@ -838,11 +841,11 @@ function MobileEditor({
 // Lives at the top of Step 2 (both layouts); the live preview shows the choice
 // instantly, so no separate "map style" control is needed in the panels. ──
 function PlanSelector({ data, update }: { data: MapFormData; update: (f: Partial<MapFormData>) => void }) {
-  const opts = [
-    { id: "zenith",  icon: "🔭", label: "Your Sky" },
-    { id: "fullsky", icon: "🌌", label: "All Stars" },
-    { id: "both",    icon: "🖼️", label: "Both" },
-  ] as const;
+  const opts: { id: string; icon: GoldIconName; label: string }[] = [
+    { id: "zenith",  icon: "telescope", label: "Your Sky" },
+    { id: "fullsky", icon: "allstars",  label: "All Stars" },
+    { id: "both",    icon: "both",      label: "Both" },
+  ];
   return (
     <div>
       <label style={labelStyle}>Your plan</label>
@@ -861,14 +864,14 @@ function PlanSelector({ data, update }: { data: MapFormData; update: (f: Partial
                 background: sel ? "#C8A96E" : "transparent",
                 color: sel ? "#080E1A" : "rgba(255,255,255,0.6)",
               }}>
-              <span style={{ fontSize: "14px" }}>{o.icon}</span>{o.label}
+              <GoldIcon name={o.icon} size={16} color={sel ? "#080E1A" : "#C8A96E"} />{o.label}
             </button>
           );
         })}
       </div>
       {data.mapType === "both" && (
         <p style={{ fontSize: "12px", color: "rgba(200,169,110,0.65)", margin: "8px 0 0", lineHeight: 1.4 }}>
-          💡 Get both styles — decide which to print or gift after you see them.
+          <span style={{ color: "#C8A96E" }}>✦</span> Get both styles — decide which to print or gift after you see them.
         </p>
       )}
     </div>
@@ -1206,7 +1209,7 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
               fontSize: "12px", cursor: titleLoading[activeMap] ? "wait" : "pointer",
               transition: "all 0.2s", whiteSpace: "nowrap",
             }}>
-            {titleLoading[activeMap] ? "Writing…" : "✨ New AI title"}
+            {titleLoading[activeMap] ? "Writing…" : "✦ New AI title"}
           </button>
         </div>
       </div>
@@ -1234,12 +1237,15 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
                 <button key={tab} onClick={() => setMapTab(tab)}
                   style={{
                     flex: 1, padding: "11px", borderRadius: "10px", cursor: "pointer",
+                    display: "flex", alignItems: "center", justifyContent: "center", gap: "7px",
                     fontSize: "13px", fontWeight: 600, transition: "all 0.2s", border: "none",
                     background: mapTab === tab ? "rgba(200,169,110,0.15)" : "rgba(255,255,255,0.04)",
                     color: mapTab === tab ? "#C8A96E" : "rgba(255,255,255,0.45)",
                     outline: mapTab === tab ? "1px solid rgba(200,169,110,0.5)" : "1px solid rgba(255,255,255,0.07)",
                   }}>
-                  {tab === "zenith" ? "🔭 Your Sky" : "🌌 All Stars"}
+                  <GoldIcon name={tab === "zenith" ? "telescope" : "allstars"} size={15}
+                    color={mapTab === tab ? "#C8A96E" : "rgba(255,255,255,0.45)"} />
+                  {tab === "zenith" ? "Your Sky" : "All Stars"}
                 </button>
               ))}
             </div>

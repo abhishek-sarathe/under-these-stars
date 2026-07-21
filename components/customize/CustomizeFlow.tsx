@@ -130,6 +130,10 @@ export default function CustomizeFlow() {
     try {
       sessionStorage.setItem(STEP_KEY, String(step));
     } catch {}
+    // Each step starts at the top — otherwise the scroll position carries over
+    // (e.g. from the bottom of Step 2 you'd land mid-way down Step 3, past the
+    // poster preview and onto the email fields).
+    window.scrollTo({ top: 0, left: 0 });
   }, [step]);
 
   const update = (fields: Partial<MapFormData>) =>

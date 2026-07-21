@@ -8,6 +8,7 @@ import ReviewForm from "@/components/ReviewForm";
 import { formatMinorAmount } from "@/lib/pricing";
 import { usePricing } from "@/lib/usePricing";
 import { buildPreviewBody } from "@/lib/previewPayload";
+import { GoldIcon } from "./GoldIcon";
 type Props = {
   data: MapFormData;
   update: (fields: Partial<MapFormData>) => void;
@@ -805,8 +806,10 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
           padding: "14px", borderRadius: "10px",
           background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)",
         }}>
-          {["🔒 Secured by Razorpay", "📧 Instant email delivery", "🖨️ Print-ready files"].map(item => (
-            <span key={item} style={{ fontSize: "12px", color: "rgba(138,175,212,0.45)" }}>{item}</span>
+          {([["lock", "Secured by Razorpay"], ["mail", "Instant email delivery"], ["printer", "Print-ready files"]] as const).map(([icon, label]) => (
+            <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "rgba(138,175,212,0.55)" }}>
+              <GoldIcon name={icon} size={14} color="#C8A96E" /> {label}
+            </span>
           ))}
         </div>
 
