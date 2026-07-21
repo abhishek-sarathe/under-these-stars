@@ -172,7 +172,7 @@ export default function CustomizeFlow() {
     }}>
 
       {/* Progress bar — matches content width */}
-      <div style={{ width: "100%", maxWidth: step === 1 ? "900px" : "560px", marginBottom: "48px", transition: "max-width 0.4s ease" }}>
+      <div style={{ width: "100%", maxWidth: "560px", marginBottom: "48px", transition: "max-width 0.4s ease" }}>
         {/* Step labels */}
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
           {STEPS.map((label, i) => (
@@ -205,7 +205,7 @@ export default function CustomizeFlow() {
       </div>
 
       {/* Step content — wider on step 2 for preview panel */}
-      <div style={{ width: "100%", maxWidth: step === 1 ? "900px" : "560px", transition: "max-width 0.4s ease" }}>
+      <div style={{ width: "100%", maxWidth: "560px", transition: "max-width 0.4s ease" }}>
         {step === 0 && (
           <Step1
             data={data}

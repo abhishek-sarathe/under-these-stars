@@ -629,7 +629,7 @@ function MobileEditor({
           })}
         </div>
         <div className="ph-no-capture" style={{ display: "flex", justifyContent: "center" }}>
-          <div style={{
+          <div className="med-preview" style={{
             position: "relative", height: "42vh", aspectRatio: "10/14",
             borderRadius: "12px", overflow: "hidden",
             border: "1px solid rgba(255,255,255,0.12)", background: "#0C1624",
@@ -908,7 +908,6 @@ function formatLocation(city: string, lat: number | null, lon: number | null, fm
 }
 
 export default function Step2({ data, update, preview, setPreview, onBack, onNext }: Props) {
-  const isMobile = useIsMobile();
   const [mapTab, setMapTab] = useState<"zenith" | "fullsky">("zenith");
   const [titleLoading, setTitleLoading]         = useState<Record<string, boolean>>({});
   const [error, setError]                       = useState("");
@@ -1133,7 +1132,7 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
 
-      <div style={{ marginBottom: isMobile ? "14px" : "24px" }}>
+      <div style={{ marginBottom: "16px" }}>
         <h1 style={{
           fontFamily: "var(--font-playfair), Georgia, serif",
           fontSize: "clamp(26px, 4vw, 34px)", fontWeight: 700,
@@ -1145,237 +1144,43 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
       </div>
 
       {/* Plan selection lives here only — freed from the customization panels */}
-      <div style={{ marginBottom: isMobile ? "14px" : "28px" }}>
+      <div style={{ marginBottom: "16px" }}>
         <PlanSelector data={data} update={updateStale} />
       </div>
 
-      {isMobile ? (
-        <MobileEditor
-          data={data} update={updateStale}
-          sky={sky} skyError={skyError} liveSettings={liveSettings} onRendered={handleRendered}
-          activeMap={activeMap} setMapTab={setMapTab}
-          generateAiTitle={generateAiTitle} titleLoading={titleLoading}
-          error={error} canProceed={canProceed}
-          onBack={onBack} onNext={onNext} onReset={resetStep2}
-          titles={titles} occasion={data.occasion}
-        />
-      ) : (
-      <div className="step2-grid">
-
-      {/* ── LIVE PREVIEW — sticky on desktop, first on mobile ── */}
-      <div className="step2-preview">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
-          <p style={{ ...labelStyle, marginBottom: 0 }}>Live preview</p>
-          <span style={{ fontSize: "11px", fontWeight: 600, color: "rgba(200,169,110,0.75)", letterSpacing: "1px", textTransform: "uppercase" }}>
-            {activeMap === "zenith" ? "Your Sky" : "All Stars"}
-          </span>
-        </div>
-        <div className="ph-no-capture" style={{
-          position: "relative", borderRadius: "14px", overflow: "hidden",
-          border: "1px solid rgba(255,255,255,0.1)", background: "#0C1624",
-          aspectRatio: "10/14",
-        }}>
-          <StarMapCanvas sky={sky} settings={liveSettings} onRendered={handleRendered} />
-          {/* PREVIEW watermark overlay (UI-level; the paid file has none) */}
-          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
-            <span style={{
-              transform: "rotate(-30deg)", fontSize: "12px", fontWeight: 700,
-              color: "rgba(255,255,255,0.14)", letterSpacing: "5px",
-              textTransform: "uppercase", whiteSpace: "nowrap",
-            }}>PREVIEW</span>
-          </div>
-          {!sky && !skyError && (
-            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <p style={{ fontSize: "13px", color: "rgba(138,175,212,0.5)" }}>Computing your sky…</p>
-            </div>
-          )}
-          {skyError && (
-            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: "24px" }}>
-              <p style={{ fontSize: "13px", color: "#F87171", textAlign: "center", lineHeight: 1.6 }}>{skyError}</p>
-            </div>
-          )}
-        </div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "10px", gap: "10px" }}>
-          <p style={{ fontSize: "11px", color: "rgba(138,175,212,0.4)", margin: 0, lineHeight: 1.5 }}>
-            Updates instantly · full-resolution file after purchase
-          </p>
-          <button
-            onClick={() => generateAiTitle(activeMap)}
-            disabled={!!titleLoading[activeMap]}
-            style={{
-              flexShrink: 0, background: "none", border: "1px solid rgba(200,169,110,0.25)",
-              borderRadius: "8px", padding: "6px 12px",
-              color: titleLoading[activeMap] ? "rgba(200,169,110,0.35)" : "rgba(200,169,110,0.8)",
-              fontSize: "12px", cursor: titleLoading[activeMap] ? "wait" : "pointer",
-              transition: "all 0.2s", whiteSpace: "nowrap",
-            }}>
-            {titleLoading[activeMap] ? "Writing…" : "✦ New AI title"}
-          </button>
-        </div>
-      </div>
-
-      {/* ── CONTROLS column ── */}
-      <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
-        {/* Map style lives in the PlanSelector at the top now — not repeated here. */}
-
-        {/* ── Per-map customization tabs (shown when both selected) ── */}
-        {data.mapType === "both" ? (
-          <div>
-            {/* Sticky tabs — always visible while scrolling */}
-            <div style={{
-              position: "sticky",
-              top: "64px", // below navbar
-              zIndex: 20,
-              display: "flex",
-              gap: "8px",
-              marginBottom: "20px",
-              padding: "10px 0",
-              background: "linear-gradient(to bottom, #0F1923 80%, transparent 100%)",
-              backdropFilter: "blur(8px)",
-            }}>
-              {(["zenith", "fullsky"] as const).map(tab => (
-                <button key={tab} onClick={() => setMapTab(tab)}
-                  style={{
-                    flex: 1, padding: "11px", borderRadius: "10px", cursor: "pointer",
-                    display: "flex", alignItems: "center", justifyContent: "center", gap: "7px",
-                    fontSize: "13px", fontWeight: 600, transition: "all 0.2s", border: "none",
-                    background: mapTab === tab ? "rgba(200,169,110,0.15)" : "rgba(255,255,255,0.04)",
-                    color: mapTab === tab ? "#C8A96E" : "rgba(255,255,255,0.45)",
-                    outline: mapTab === tab ? "1px solid rgba(200,169,110,0.5)" : "1px solid rgba(255,255,255,0.07)",
-                  }}>
-                  <GoldIcon name={tab === "zenith" ? "telescope" : "allstars"} size={15}
-                    color={mapTab === tab ? "#C8A96E" : "rgba(255,255,255,0.45)"} />
-                  {tab === "zenith" ? "Your Sky" : "All Stars"}
-                </button>
-              ))}
-            </div>
-
-            {/* Left border accent — passive color cue while scrolling */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={mapTab}
-                initial={{ opacity: 0, x: 10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -10 }}
-                transition={{ duration: 0.2 }}
-                style={{
-                  display: "flex", flexDirection: "column", gap: "28px",
-                  borderLeft:  mapTab === "zenith" ? "3px solid rgba(200,169,110,0.45)" : "none",
-                  borderRight: mapTab === "fullsky" ? "3px solid rgba(200,169,110,0.45)" : "none",
-                  paddingLeft:  mapTab === "zenith" ? "20px" : "0",
-                  paddingRight: mapTab === "fullsky" ? "20px" : "0",
-                }}
-              >
-                <Tier1Panel suffix={mapTab} data={data} update={updateStale} titles={titles} occasion={data.occasion} />
-                <CustomizationPanel suffix={mapTab} data={data} update={updateStale} showFullSkyOptions={mapTab === "fullsky"} />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
-            <Tier1Panel suffix={data.mapType || "zenith"} data={data} update={updateStale} titles={titles} occasion={data.occasion} />
-            <CustomizationPanel suffix={data.mapType || "zenith"} data={data} update={updateStale} showFullSkyOptions={data.mapType === "fullsky"} />
-          </div>
-        )}
-
-{/* Error */}
-        {error && (
-          <p style={{
-            fontSize: "13px", color: "#F87171",
-            padding: "10px 14px", background: "rgba(248,113,113,0.08)",
-            borderRadius: "8px", border: "1px solid rgba(248,113,113,0.2)", margin: 0,
-          }}>{error}</p>
-        )}
-
-        {/* ── Footer: Back / Reset / Proceed ───────────── */}
-        <div style={{ display: "flex", gap: "12px", marginTop: "4px" }}>
-          <button onClick={onBack}
-            style={{
-              flex: "0 0 auto", padding: "16px 24px",
-              background: "transparent", border: "1px solid rgba(255,255,255,0.12)",
-              borderRadius: "12px", color: "rgba(255,255,255,0.6)", fontSize: "15px",
-              cursor: "pointer", transition: "all 0.2s",
-            }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)"; e.currentTarget.style.color = "white"; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.12)"; e.currentTarget.style.color = "rgba(255,255,255,0.6)"; }}
-          >← Back</button>
-          <button onClick={resetStep2}
-            style={{
-              flex: "0 0 auto", padding: "16px 18px",
-              background: "transparent", border: "1px solid rgba(248,113,113,0.25)",
-              borderRadius: "12px", color: "rgba(248,113,113,0.7)", fontSize: "14px",
-              cursor: "pointer", transition: "all 0.2s",
-            }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(248,113,113,0.5)"; e.currentTarget.style.color = "#F87171"; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(248,113,113,0.25)"; e.currentTarget.style.color = "rgba(248,113,113,0.7)"; }}
-          >Reset</button>
-          <motion.button
-            onClick={() => canProceed && onNext()}
-            disabled={!canProceed}
-            whileHover={canProceed ? { scale: 1.02 } : {}}
-            whileTap={canProceed ? { scale: 0.98 } : {}}
-            style={{
-              flex: 1, padding: "17px", border: "none", borderRadius: "12px",
-              background: !canProceed
-                ? "rgba(255,255,255,0.08)"
-                : "linear-gradient(135deg, #C8A96E 0%, #E0C080 100%)",
-              color: !canProceed ? "rgba(255,255,255,0.25)" : "#080E1A",
-              fontSize: "16px", fontWeight: 700,
-              cursor: !canProceed ? "not-allowed" : "pointer",
-              transition: "all 0.3s",
-              boxShadow: canProceed ? "0 0 32px rgba(200,169,110,0.25)" : "none",
-            }}
-          >
-            Proceed to payment →
-          </motion.button>
-        </div>
-        <p style={{ fontSize: "12px", color: "rgba(138,175,212,0.35)", textAlign: "center", margin: 0 }}>
-          You'll confirm the final poster on the next step before paying.
-        </p>
-
-      </div>{/* end controls column */}
-      </div>
-      )}{/* end desktop layout */}
+      <MobileEditor
+        data={data} update={updateStale}
+        sky={sky} skyError={skyError} liveSettings={liveSettings} onRendered={handleRendered}
+        activeMap={activeMap} setMapTab={setMapTab}
+        generateAiTitle={generateAiTitle} titleLoading={titleLoading}
+        error={error} canProceed={canProceed}
+        onBack={onBack} onNext={onNext} onReset={resetStep2}
+        titles={titles} occasion={data.occasion}
+      />
 
       <style>{`
-        .step2-grid {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 32px;
-        }
-        .step2-preview {
-          order: -1;
-        }
-        @media (min-width: 900px) {
-          .step2-grid {
-            grid-template-columns: minmax(320px, 5fr) 6fr;
-            gap: 40px;
-            align-items: start;
-          }
-          .step2-preview {
-            order: 0;
-            position: sticky;
-            top: 88px;
-          }
-        }
-        /* Mobile editor: preview + tool strip stay pinned while the panel scrolls */
+        /* The editor: preview + tool strip stay pinned while the panel scrolls.
+           Same layout on every screen — just contained (not full-bleed) on desktop. */
         .med-top {
           position: sticky;
           top: 56px;
           z-index: 30;
-          /* Full-bleed to the screen edges (breaks out of the 24px page gutter),
-             so the frosted panel has no side gaps; inner padding keeps the map +
-             controls aligned to the page content. */
-          width: 100vw;
+          width: 100vw;                        /* mobile: full-bleed past the page gutter */
           margin-inline: calc(50% - 50vw);
           padding: 8px 24px 12px;
-          /* Frosted glass: the theme gradient shows through (only a light tint),
-             and panel content scrolling under the narrower preview blurs into a
-             soft wash instead of a hard overlap. */
-          background: rgba(8,14,26,0.35);
+          background: rgba(8,14,26,0.35);      /* frosted glass — theme shows through, scroll-under blurs */
           backdrop-filter: blur(18px);
           -webkit-backdrop-filter: blur(18px);
           will-change: transform;
+        }
+        @media (min-width: 900px) {
+          .med-top {
+            width: auto;                       /* desktop: contained to the centred column */
+            margin-inline: 0;
+            top: 76px;
+            padding: 10px 0 16px;
+          }
+          .med-preview { height: 52vh !important; max-height: 560px; }
         }
         .med-canvas {
           height: 100% !important;
