@@ -586,6 +586,7 @@ function MobileEditor({
   occasion: string;
 }) {
   const [tool, setTool] = useState<ToolId>("theme");
+  const [titleMode, setTitleMode] = useState<"ai" | "handpicked" | "custom">("ai");
   const suffix = activeMap;
   const g = (key: string) => {
     const s = (data as any)[`${key}_${suffix}`];
@@ -694,27 +695,37 @@ function MobileEditor({
 
         {tool === "title" && (
           <>
-            {/* AI generate — always available (writes into the title field below) */}
-            <button onClick={() => generateAiTitle(activeMap)} disabled={!!titleLoading[activeMap]}
-              style={{
-                padding: "12px", borderRadius: "10px", border: "1px solid rgba(200,169,110,0.35)",
-                background: "rgba(200,169,110,0.08)", cursor: titleLoading[activeMap] ? "wait" : "pointer",
-                color: "#C8A96E", fontSize: "14px", fontWeight: 600,
-                display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
-              }}>
-              <GoldIcon name="stars" size={16} color="#C8A96E" />
-              {titleLoading[activeMap] ? "Writing your title…" : "Write me a new AI title"}
-            </button>
-            {/* Current title — editable; typing here makes it your own */}
-            <div>
-              <label style={{ ...labelStyle, marginBottom: "8px" }}>Your title</label>
-              <input style={inputStyle} placeholder="Type your own — or tap ‘Write me a new AI title’"
-                value={g("customTitle") || ""}
-                onChange={e => update({ [k("customTitle")]: e.target.value, [k("titleOption")]: "custom" } as any)} />
+            {/* Mode chips — LOCAL ui state (titleMode), independent of the persisted
+                titleOption, so choosing "AI" always shows the generate button. */}
+            <div style={{ display: "flex", gap: "6px" }}>
+              {([["ai", "AI ✦"], ["handpicked", "Handpicked"], ["custom", "My own"]] as const).map(([id, label]) => (
+                <button key={id} onClick={() => setTitleMode(id)} style={{ ...chip(titleMode === id), flex: 1 }}>
+                  {label}
+                </button>
+              ))}
             </div>
-            {/* Curated suggestions */}
-            <div>
-              <label style={{ ...labelStyle, marginBottom: "8px" }}>Or pick a favourite</label>
+
+            {titleMode === "ai" && (
+              <>
+                <button onClick={() => generateAiTitle(activeMap)} disabled={!!titleLoading[activeMap]}
+                  style={{
+                    padding: "12px", borderRadius: "10px", border: "1px solid rgba(200,169,110,0.35)",
+                    background: "rgba(200,169,110,0.08)", cursor: titleLoading[activeMap] ? "wait" : "pointer",
+                    color: "#C8A96E", fontSize: "14px", fontWeight: 600,
+                    display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
+                  }}>
+                  <GoldIcon name="stars" size={16} color="#C8A96E" />
+                  {titleLoading[activeMap] ? "Writing your title…" : (g("customTitle") ? "New AI title" : `Write my ${occasion.toLowerCase()} title`)}
+                </button>
+                {g("customTitle") && !titleLoading[activeMap] && (
+                  <p style={{ margin: 0, fontFamily: "var(--font-playfair), Georgia, serif", fontSize: "16px", color: "#C8A96E", textAlign: "center", lineHeight: 1.4 }}>
+                    “{g("customTitle")}”
+                  </p>
+                )}
+              </>
+            )}
+
+            {titleMode === "handpicked" && (
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                 {titles.map(t => (
                   <button key={t} onClick={() => update({ [k("customTitle")]: t, [k("titleOption")]: "custom" } as any)}
@@ -727,7 +738,14 @@ function MobileEditor({
                     }}>{t}</button>
                 ))}
               </div>
-            </div>
+            )}
+
+            {titleMode === "custom" && (
+              <input style={inputStyle} placeholder='"The Night Everything Changed"'
+                value={g("customTitle") || ""}
+                onChange={e => update({ [k("customTitle")]: e.target.value, [k("titleOption")]: "custom" } as any)} />
+            )}
+
             <div>
               <label style={{ ...labelStyle, marginBottom: "8px" }}>Title font</label>
               <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "4px" }}>
