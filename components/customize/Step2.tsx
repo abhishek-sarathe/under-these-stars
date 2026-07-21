@@ -593,7 +593,6 @@ function MobileEditor({
   };
   const k = (key: string) => `${key}_${suffix}` as any;
   const tc = THEME_COLORS[g("theme") || "Dark Navy"] || THEME_COLORS["Dark Navy"];
-  const titleOption = g("titleOption") || "AI";
   const chip = (sel: boolean): React.CSSProperties => ({
     padding: "8px 12px", borderRadius: "9px", cursor: "pointer", border: "none",
     fontSize: "13px", fontWeight: 600, transition: "all 0.2s", whiteSpace: "nowrap",
@@ -695,27 +694,30 @@ function MobileEditor({
 
         {tool === "title" && (
           <>
-            <div style={{ display: "flex", gap: "6px" }}>
-              {[{ id: "AI", label: "AI ✦" }, { id: "handpicked", label: "Handpicked" }, { id: "custom", label: "My own" }].map(o => (
-                <button key={o.id} onClick={() => update({ [k("titleOption")]: o.id } as any)} style={{ ...chip(titleOption === o.id), flex: 1 }}>
-                  {o.label}
-                </button>
-              ))}
+            {/* AI generate — always available (writes into the title field below) */}
+            <button onClick={() => generateAiTitle(activeMap)} disabled={!!titleLoading[activeMap]}
+              style={{
+                padding: "12px", borderRadius: "10px", border: "1px solid rgba(200,169,110,0.35)",
+                background: "rgba(200,169,110,0.08)", cursor: titleLoading[activeMap] ? "wait" : "pointer",
+                color: "#C8A96E", fontSize: "14px", fontWeight: 600,
+                display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
+              }}>
+              <GoldIcon name="stars" size={16} color="#C8A96E" />
+              {titleLoading[activeMap] ? "Writing your title…" : "Write me a new AI title"}
+            </button>
+            {/* Current title — editable; typing here makes it your own */}
+            <div>
+              <label style={{ ...labelStyle, marginBottom: "8px" }}>Your title</label>
+              <input style={inputStyle} placeholder="Type your own — or tap ‘Write me a new AI title’"
+                value={g("customTitle") || ""}
+                onChange={e => update({ [k("customTitle")]: e.target.value, [k("titleOption")]: "custom" } as any)} />
             </div>
-            {titleOption === "AI" && (
-              <button onClick={() => generateAiTitle(activeMap)} disabled={!!titleLoading[activeMap]}
-                style={{
-                  padding: "12px", borderRadius: "10px", border: "1px solid rgba(200,169,110,0.35)",
-                  background: "rgba(200,169,110,0.08)", cursor: titleLoading[activeMap] ? "wait" : "pointer",
-                  color: "#C8A96E", fontSize: "14px", fontWeight: 600,
-                }}>
-                {titleLoading[activeMap] ? "Writing your title…" : `✦ New AI title for your ${occasion.toLowerCase()}`}
-              </button>
-            )}
-            {titleOption === "handpicked" && (
+            {/* Curated suggestions */}
+            <div>
+              <label style={{ ...labelStyle, marginBottom: "8px" }}>Or pick a favourite</label>
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                 {titles.map(t => (
-                  <button key={t} onClick={() => update({ [k("customTitle")]: t } as any)}
+                  <button key={t} onClick={() => update({ [k("customTitle")]: t, [k("titleOption")]: "custom" } as any)}
                     style={{
                       padding: "10px 14px", borderRadius: "9px", cursor: "pointer", textAlign: "left",
                       fontSize: "13px", border: "none", fontFamily: "var(--font-playfair), Georgia, serif",
@@ -725,11 +727,7 @@ function MobileEditor({
                     }}>{t}</button>
                 ))}
               </div>
-            )}
-            {titleOption === "custom" && (
-              <input style={inputStyle} placeholder='"The Night Everything Changed"'
-                value={g("customTitle") || ""} onChange={e => update({ [k("customTitle")]: e.target.value } as any)} />
-            )}
+            </div>
             <div>
               <label style={{ ...labelStyle, marginBottom: "8px" }}>Title font</label>
               <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "4px" }}>
