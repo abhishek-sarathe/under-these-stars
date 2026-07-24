@@ -599,12 +599,16 @@ function MobileEditor({
     const medTop = document.querySelector(".med-top") as HTMLElement | null;
     if (!panel || !medTop) return;
     const stickyTop = parseFloat(getComputedStyle(medTop).top) || 0;   // 56px mobile / 76px desktop
-    // getBoundingClientRect above forces layout, so the panel position is already
-    // settled here — jump straight to it (instant, not smooth: smooth silently
-    // no-ops under reduced-motion, and rAF-deferring stalls on a hidden tab).
-    const GAP = 12;  // small breathing space below the pinned preview
-    const target = panel.getBoundingClientRect().top + window.scrollY - medTop.offsetHeight - stickyTop - GAP;
-    window.scrollTo(0, Math.max(0, target));
+    // `target` is exactly the scroll offset at which the preview becomes pinned and
+    // the panel sits right beneath it. Only pull the page UP to it when the user has
+    // scrolled *past* it: there the preview is already pinned, so it doesn't move a
+    // pixel — only the settings list slides up to its top. If we're already at/above
+    // `target` the panel top is on screen, so leave everything where it is (pushing
+    // the page down from here would drag the preview into place and flicker).
+    const target = panel.getBoundingClientRect().top + window.scrollY - medTop.offsetHeight - stickyTop;
+    if (window.scrollY > target + 1) {
+      window.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
+    }
   }, [tool]);
 
   const suffix = activeMap;
