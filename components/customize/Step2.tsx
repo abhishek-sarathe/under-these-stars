@@ -609,9 +609,14 @@ function MobileEditor({
         {/* Map identifier — two switchable chips in "both", one static chip when a
             single plan is selected (keeps the preview's header consistent). */}
         <div style={{ display: "flex", gap: "6px", justifyContent: "center", marginBottom: "8px" }}>
-          {(data.mapType === "both" ? (["zenith", "fullsky"] as const) : [activeMap]).map(m => {
+          {(["zenith", "fullsky"] as const).map(m => {
             const sel = activeMap === m;
             const interactive = data.mapType === "both";
+            // Both chips stay on screen at all times so the row never collapses or
+            // shifts when the plan changes. In "both" they switch the preview tab;
+            // in a single-plan the off-plan chip is dimmed and inert (the plan is
+            // only ever changed from the selector up top).
+            const muted = !interactive && !sel;
             return (
               <button key={m} onClick={interactive ? () => setMapTab(m) : undefined}
                 style={{
@@ -621,6 +626,7 @@ function MobileEditor({
                   fontSize: "12px", fontWeight: 700, transition: "all 0.2s",
                   background: sel ? "#C8A96E" : "rgba(255,255,255,0.07)",
                   color: sel ? "#080E1A" : "rgba(255,255,255,0.6)",
+                  opacity: muted ? 0.4 : 1,
                 }}>
                 <GoldIcon name={m === "zenith" ? "telescope" : "allstars"} size={14} color={sel ? "#080E1A" : "#C8A96E"} />
                 {m === "zenith" ? "Your Sky" : "All Stars"}
@@ -632,7 +638,10 @@ function MobileEditor({
           <div className="med-preview" style={{
             position: "relative", height: "42vh", aspectRatio: "10/14",
             borderRadius: "12px", overflow: "hidden",
-            border: "1px solid rgba(255,255,255,0.12)", background: "#0C1624",
+            // A defined gold hairline frames the poster on all four sides — the old
+            // 0.12-alpha white border was so faint the top edge read as "open".
+            border: "1px solid rgba(200,169,110,0.32)", background: "#0C1624",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.35)",
           }}>
             <StarMapCanvas sky={sky} settings={liveSettings} onRendered={onRendered}
               className="med-canvas" />
