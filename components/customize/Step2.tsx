@@ -587,6 +587,26 @@ function MobileEditor({
 }) {
   const [tool, setTool] = useState<ToolId>("theme");
   const [titleMode, setTitleMode] = useState<"ai" | "handpicked" | "custom">("ai");
+
+  // Re-anchor to the top of the panel whenever the tool tab changes, so each tab's
+  // settings start right below the pinned preview instead of at the scroll position
+  // carried over from the previous tab (which could hide a tab's first controls).
+  const panelRef = useRef<HTMLDivElement>(null);
+  const toolMounted = useRef(false);
+  useEffect(() => {
+    if (!toolMounted.current) { toolMounted.current = true; return; }  // skip initial mount
+    const panel = panelRef.current;
+    const medTop = document.querySelector(".med-top") as HTMLElement | null;
+    if (!panel || !medTop) return;
+    const stickyTop = parseFloat(getComputedStyle(medTop).top) || 0;   // 56px mobile / 76px desktop
+    // getBoundingClientRect above forces layout, so the panel position is already
+    // settled here — jump straight to it (instant, not smooth: smooth silently
+    // no-ops under reduced-motion, and rAF-deferring stalls on a hidden tab).
+    const GAP = 12;  // small breathing space below the pinned preview
+    const target = panel.getBoundingClientRect().top + window.scrollY - medTop.offsetHeight - stickyTop - GAP;
+    window.scrollTo(0, Math.max(0, target));
+  }, [tool]);
+
   const suffix = activeMap;
   const g = (key: string) => {
     const s = (data as any)[`${key}_${suffix}`];
@@ -693,7 +713,7 @@ function MobileEditor({
       </div>
 
       {/* ── Active tool panel ── */}
-      <div style={{ padding: "16px 2px 8px", display: "flex", flexDirection: "column", gap: "18px", minHeight: "180px" }}>
+      <div ref={panelRef} style={{ padding: "16px 2px 8px", display: "flex", flexDirection: "column", gap: "18px", minHeight: "180px" }}>
         {error && (
           <p style={{ fontSize: "12px", color: "#F87171", padding: "8px 12px", background: "rgba(248,113,113,0.08)", borderRadius: "8px", margin: 0 }}>{error}</p>
         )}
