@@ -1131,14 +1131,15 @@ export default function Step2({ data, update, preview, setPreview, onBack, onNex
       const wishing: string = result.wishing_text || "";
       const userWishing = getFor("wishingText", mt) || "";
 
+      // Always write the per-map (suffixed) keys — for BOTH and single plans alike.
+      // Every reader (liveSettings, the displayed quote, Step 3's payload, the
+      // auto-title effect) resolves `customTitle_${map}` before the bare
+      // `customTitle`, so writing the bare key on a single plan let a stale
+      // suffixed value shadow the fresh AI title ("New AI title" appeared to do
+      // nothing). Suffixed writes match the handpicked/custom pickers too.
       const updates: Record<string, any> = {};
-      if (data.mapType === "both") {
-        if (title) { updates[`customTitle_${mt}`] = title; updates[`titleOption_${mt}`] = "custom"; }
-        if (wishing && !userWishing) updates[`wishingText_${mt}`] = wishing;
-      } else {
-        if (title) { updates.customTitle = title; updates.titleOption = "custom"; }
-        if (wishing && !userWishing) updates.wishingText = wishing;
-      }
+      if (title) { updates[`customTitle_${mt}`] = title; updates[`titleOption_${mt}`] = "custom"; }
+      if (wishing && !userWishing) updates[`wishingText_${mt}`] = wishing;
       if (Object.keys(updates).length) update(updates as any);  // raw update — no tweak metric for AI writes
     } catch (e: any) {
       setError(e?.message || "Could not generate a title. You can write your own below.");
