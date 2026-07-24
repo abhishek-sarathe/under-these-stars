@@ -601,6 +601,23 @@ function MobileEditor({
     color: sel ? "#C8A96E" : "rgba(255,255,255,0.55)",
     outline: sel ? "1px solid rgba(200,169,110,0.5)" : "1px solid rgba(255,255,255,0.08)",
   });
+  // Font pickers: one framed track (same pattern as the top plan selector) so the
+  // scrollable row reads as a single control instead of scattered patches. The
+  // selected pill uses an INSET ring — an `outline` gets clipped at the top by the
+  // horizontal-scroll box, which is why its upper edge was disappearing.
+  const fontTrack: React.CSSProperties = {
+    display: "flex", gap: "4px", overflowX: "auto",
+    padding: "4px", borderRadius: "12px",
+    background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)",
+  };
+  const fontChip = (sel: boolean): React.CSSProperties => ({
+    flexShrink: 0, padding: "9px 14px", borderRadius: "9px",
+    border: "none", cursor: "pointer", fontWeight: 600, whiteSpace: "nowrap",
+    transition: "all 0.2s",
+    background: sel ? "rgba(200,169,110,0.16)" : "transparent",
+    color: sel ? "#C8A96E" : "rgba(255,255,255,0.6)",
+    boxShadow: sel ? "inset 0 0 0 1px rgba(200,169,110,0.55)" : "none",
+  });
 
   return (
     <div>
@@ -609,14 +626,9 @@ function MobileEditor({
         {/* Map identifier — two switchable chips in "both", one static chip when a
             single plan is selected (keeps the preview's header consistent). */}
         <div style={{ display: "flex", gap: "6px", justifyContent: "center", marginBottom: "8px" }}>
-          {(["zenith", "fullsky"] as const).map(m => {
+          {(data.mapType === "both" ? (["zenith", "fullsky"] as const) : [activeMap]).map(m => {
             const sel = activeMap === m;
             const interactive = data.mapType === "both";
-            // Both chips stay on screen at all times so the row never collapses or
-            // shifts when the plan changes. In "both" they switch the preview tab;
-            // in a single-plan the off-plan chip is dimmed and inert (the plan is
-            // only ever changed from the selector up top).
-            const muted = !interactive && !sel;
             return (
               <button key={m} onClick={interactive ? () => setMapTab(m) : undefined}
                 style={{
@@ -626,7 +638,6 @@ function MobileEditor({
                   fontSize: "12px", fontWeight: 700, transition: "all 0.2s",
                   background: sel ? "#C8A96E" : "rgba(255,255,255,0.07)",
                   color: sel ? "#080E1A" : "rgba(255,255,255,0.6)",
-                  opacity: muted ? 0.4 : 1,
                 }}>
                 <GoldIcon name={m === "zenith" ? "telescope" : "allstars"} size={14} color={sel ? "#080E1A" : "#C8A96E"} />
                 {m === "zenith" ? "Your Sky" : "All Stars"}
@@ -638,10 +649,7 @@ function MobileEditor({
           <div className="med-preview" style={{
             position: "relative", height: "42vh", aspectRatio: "10/14",
             borderRadius: "12px", overflow: "hidden",
-            // A defined gold hairline frames the poster on all four sides — the old
-            // 0.12-alpha white border was so faint the top edge read as "open".
-            border: "1px solid rgba(200,169,110,0.32)", background: "#0C1624",
-            boxShadow: "0 10px 30px rgba(0,0,0,0.35)",
+            border: "1px solid rgba(255,255,255,0.12)", background: "#0C1624",
           }}>
             <StarMapCanvas sky={sky} settings={liveSettings} onRendered={onRendered}
               className="med-canvas" />
@@ -757,10 +765,10 @@ function MobileEditor({
 
             <div>
               <label style={{ ...labelStyle, marginBottom: "8px" }}>Title font</label>
-              <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "4px" }}>
+              <div style={fontTrack}>
                 {TITLE_FONTS.map(f => (
                   <button key={f.id} onClick={() => update({ [k("titleFont")]: f.id } as any)}
-                    style={{ ...chip((g("titleFont") || "Playfair Display") === f.id), fontFamily: `'${f.id}', serif`, fontSize: "14px" }}>
+                    style={{ ...fontChip((g("titleFont") || "Playfair Display") === f.id), fontFamily: `'${f.id}', serif`, fontSize: "15px" }}>
                     {f.label}
                   </button>
                 ))}
@@ -780,10 +788,10 @@ function MobileEditor({
             </div>
             <div>
               <label style={{ ...labelStyle, marginBottom: "8px" }}>Dedication font</label>
-              <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "4px" }}>
+              <div style={fontTrack}>
                 {OCCASION_FONTS.map(f => (
                   <button key={f.id} onClick={() => update({ [k("occasionFont")]: f.id } as any)}
-                    style={{ ...chip((g("occasionFont") || "Alex Brush") === f.id), fontFamily: `'${f.id}', cursive`, fontSize: "16px" }}>
+                    style={{ ...fontChip((g("occasionFont") || "Alex Brush") === f.id), fontFamily: `'${f.id}', cursive`, fontSize: "17px" }}>
                     {f.label}
                   </button>
                 ))}
@@ -894,11 +902,11 @@ function PlanSelector({ data, update }: { data: MapFormData; update: (f: Partial
           );
         })}
       </div>
-      {data.mapType === "both" && (
-        <p style={{ fontSize: "12px", color: "rgba(200,169,110,0.65)", margin: "8px 0 0", lineHeight: 1.4 }}>
-          <span style={{ color: "#C8A96E" }}>✦</span> Get both styles — decide which to print or gift after you see them.
-        </p>
-      )}
+      {/* Always shown: reads as an upsell when a single plan is picked, and as
+          reassurance once "Both" is selected — either way the row never shifts. */}
+      <p style={{ fontSize: "12px", color: "rgba(200,169,110,0.65)", margin: "8px 0 0", lineHeight: 1.4 }}>
+        <span style={{ color: "#C8A96E" }}>✦</span> Get both styles — decide which to print or gift after you see them.
+      </p>
     </div>
   );
 }
