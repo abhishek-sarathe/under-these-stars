@@ -39,6 +39,7 @@ const FAQS: Faq[] = [
     a: "Anniversaries, weddings, birthdays, the night you met, engagements, the birth of a child, or any moment worth keeping. It works well as a gift for someone who already has everything.",
     links: [
       { href: "/anniversary-star-map", anchor: "Anniversaries" },
+      { href: "/birthday-star-map", anchor: "birthdays" },
       { href: "/unique-personalised-gifts", anchor: "a gift for someone who already has everything" },
     ],
   },

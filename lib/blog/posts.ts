@@ -42,7 +42,7 @@ export const POSTS: BlogPost[] = [
       {
         heading: "For a birthday",
         paras: [
-          { text: "Map the night someone was born and you give them something no other birthday gift can match: the actual sky that hung over the world when they arrived. It's especially lovely for milestone birthdays, and for parents gifting a grown-up child the sky from the night they were born." },
+          { text: "Map the night someone was born and you give them something no other birthday gift can match: the actual sky that hung over the world when they arrived. It's especially lovely for milestone birthdays, and for parents gifting a grown-up child the sky from the night they were born.", links: [{ anchor: "the night someone was born", href: "/birthday-star-map" }] },
         ],
       },
       {

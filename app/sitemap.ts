@@ -22,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/custom-star-map-india`,          lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/unique-personalised-gifts`,      lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/anniversary-star-map`,           lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/birthday-star-map`,              lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/meaningful-gifts-to-remember`,   lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/star-map-examples`,              lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     // Blog
