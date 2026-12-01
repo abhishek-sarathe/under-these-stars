@@ -156,6 +156,7 @@ export default function CustomizeFlow() {
         "uts_ph_preview_generated",
         "uts_ph_payment_initiated_pending",
         "uts_ph_payment_success_sent",
+        "uts_pending_order",   // Step3's closed-checkout watcher
       ];
       for (const k of keys) sessionStorage.removeItem(k);
     } catch {}

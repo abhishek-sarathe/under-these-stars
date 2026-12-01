@@ -20,6 +20,38 @@ type Props = {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
+// Closing the Razorpay sheet is not proof the buyer didn't pay: a UPI payment
+// made in another app can be confirmed by the bank minutes later. So the last
+// order opened in checkout is remembered (per tab) and re-checked until it
+// resolves — see the "closed checkout" watcher in Step3.
+const PENDING_ORDER_KEY = "uts_pending_order";
+const RESUME_MAX_MS     = 2 * 60 * 60 * 1000; // resume watching on return within 2h
+const WATCH_FAST_MS     = 2 * 60 * 1000;      // first 2 min: check every 4s…
+const WATCH_MAX_MS      = 30 * 60 * 1000;     // …then every 15s, for up to 30 min
+
+function rememberPendingOrder(id: string) {
+  try { sessionStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({ id, at: Date.now() })); } catch {}
+}
+
+function forgetPendingOrder() {
+  try { sessionStorage.removeItem(PENDING_ORDER_KEY); } catch {}
+}
+
+function readPendingOrder(): string | null {
+  try {
+    const raw = sessionStorage.getItem(PENDING_ORDER_KEY);
+    if (!raw) return null;
+    const { id, at } = JSON.parse(raw);
+    if (typeof id !== "string" || !(Date.now() - Number(at) < RESUME_MAX_MS)) {
+      sessionStorage.removeItem(PENDING_ORDER_KEY);
+      return null;
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
+
 const PLAN_DETAILS: Record<string, { label: string; description: string }> = {
   zenith:  { label: "Your Sky",     description: "Your local sky at that exact moment" },
   fullsky: { label: "All Stars",    description: "The complete celestial sphere" },
@@ -57,6 +89,8 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
   const [orderId, setOrderId]   = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [polling, setPolling]   = useState(false);
+  // Order whose checkout was closed but may still be paid (bank confirms late).
+  const [awaitingOrderId, setAwaitingOrderId] = useState<string | null>(null);
   const [downloadUrls, setDownloadUrls] = useState<Record<string, string>>({});
 
   // Currency/pricing resolved by the backend from the visitor's IP
@@ -109,6 +143,11 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
           posthog.capture("payment_failed", { reason: "user_closed" });
         }
       } catch {}
+
+      // Back on this step with a checkout still unresolved (e.g. they swiped
+      // back while paying in a UPI app) — keep checking that order.
+      const pendingId = readPendingOrder();
+      if (pendingId) setAwaitingOrderId(pendingId);
     }
   }, []);
 
@@ -208,6 +247,7 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
           if (d.fullsky_pdf_url) urls.fullsky_pdf = d.fullsky_pdf_url;
           const expected = plan === "both" ? 4 : 2;
           if (Object.keys(urls).length >= expected) {
+            forgetPendingOrder();
             setDownloadUrls(urls);
             setConfirmed(true);
             setPolling(false);
@@ -220,6 +260,74 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
     setPolling(false);
     setError("Payment confirmed but poster is taking longer than usual. Check your email — we'll send the link when ready.");
   };
+
+  // ── Closed checkout watcher ────────────────────────────────
+  // The buyer closed the Razorpay sheet, but with UPI the money often moves in
+  // another app and the bank can confirm much later (one took ~24 min). Until
+  // this existed they were left on an unchanged page and went to /contact.
+  // Re-check the order until it's paid, then hand over to the normal success
+  // flow. Also checks the moment the tab is visible again — that's when they
+  // come back from the UPI app.
+  useEffect(() => {
+    if (!awaitingOrderId) return;
+    const oid     = awaitingOrderId;
+    const started = Date.now();
+    let stopped   = false;
+    let inFlight  = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const check = async () => {
+      if (stopped || inFlight) return;
+      inFlight = true;
+      clearTimeout(timer);
+      try {
+        const resp = await fetch(`${API_URL}/api/v1/orders/${oid}`);
+        const d    = await resp.json();
+        if (stopped) return;
+        if (d.status === "paid") {
+          stopped = true;
+          forgetPendingOrder();
+          setAwaitingOrderId(null);
+          setOrderId(oid);
+          try {
+            posthog.capture("payment_confirmed_after_close", {
+              waited_sec: Math.round((Date.now() - started) / 1000),
+            });
+          } catch {}
+          pollForCompletion(oid);
+          return;
+        }
+        if (d.status === "expired") {
+          // Order no longer exists — nothing left to wait for.
+          stopped = true;
+          forgetPendingOrder();
+          setAwaitingOrderId(null);
+          return;
+        }
+      } catch {
+        // Network blip — try again on the next tick.
+      } finally {
+        inFlight = false;
+      }
+      const elapsed = Date.now() - started;
+      if (!stopped && elapsed < WATCH_MAX_MS) {
+        timer = setTimeout(check, elapsed < WATCH_FAST_MS ? 4000 : 15000);
+      }
+    };
+
+    const onReturn = () => { if (document.visibilityState === "visible") check(); };
+    check();
+    document.addEventListener("visibilitychange", onReturn);
+    window.addEventListener("focus", onReturn);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onReturn);
+      window.removeEventListener("focus", onReturn);
+    };
+    // pollForCompletion is a plain function recreated each render; only the order id matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [awaitingOrderId]);
 
   // ── Coupon validation ──────────────────────────────────────
   const handleApplyCoupon = async () => {
@@ -273,6 +381,9 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
     if (!email1.includes("@") || !email1.split("@")[1]?.includes(".")) {
       setError("Please enter a valid email address."); return;
     }
+    // A fresh attempt replaces any closed checkout we were still watching.
+    setAwaitingOrderId(null);
+    forgetPendingOrder();
     setLoading(true);
     try {
       // Helper: for "both" each map has suffixed keys; for single maps fall back to unsuffixed
@@ -390,6 +501,10 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
         });
       } catch {}
 
+      // Remembered before the sheet opens, so even if they leave the page
+      // mid-payment (no ondismiss fires) we resume checking on return.
+      rememberPendingOrder(orderData.order_id);
+
       const script = document.createElement("script");
       script.src = "https://checkout.razorpay.com/v1/checkout.js";
       script.onload = () => {
@@ -402,6 +517,7 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
           description: selectedPlan.label,
           handler: function (response: any) {
             // Payment success — start polling
+            forgetPendingOrder();
             setOrderId(orderData.order_id);
             setLoading(false);
             pollForCompletion(orderData.order_id);
@@ -413,6 +529,9 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
                 posthog.capture("payment_failed", { reason: "user_closed" });
               } catch {}
               setLoading(false);
+              // Closed ≠ unpaid (UPI can confirm late) — keep checking this order.
+              rememberPendingOrder(orderData.order_id);
+              setAwaitingOrderId(orderData.order_id);
             },
           },
         });
@@ -755,6 +874,35 @@ export default function Step3({ data, update, preview, setPreview, onBack, onRes
               onBlur={e  => (e.target.style.borderColor = "rgba(255,255,255,0.1)")} />
           </div>
         </div>
+
+        {/* Closed checkout still being checked — see the watcher effect */}
+        {awaitingOrderId && (
+          <div role="status" aria-live="polite" style={{
+            display: "flex", gap: "12px", alignItems: "flex-start",
+            padding: "14px 16px", borderRadius: "10px",
+            background: "rgba(200,169,110,0.08)", border: "1px solid rgba(200,169,110,0.3)",
+          }}>
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1.4, repeat: Infinity, ease: "linear" }}
+              style={{
+                width: "16px", height: "16px", flexShrink: 0, marginTop: "2px",
+                border: "2px solid rgba(200,169,110,0.25)", borderTop: "2px solid #C8A96E",
+                borderRadius: "50%",
+              }}
+            />
+            <div>
+              <p style={{ fontSize: "14px", fontWeight: 600, color: "#C8A96E", margin: "0 0 4px" }}>
+                Checking your payment…
+              </p>
+              <p style={{ fontSize: "13px", color: "rgba(138,175,212,0.7)", lineHeight: 1.6, margin: 0 }}>
+                Paid in your UPI or bank app? Keep this page open — your poster will appear here
+                as soon as the bank confirms, and we&apos;ll email it to you too. If money left your
+                account, please don&apos;t pay again. Didn&apos;t finish? Tap Pay below to try again.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Error */}
         {error && (
