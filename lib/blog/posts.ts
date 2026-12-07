@@ -54,7 +54,7 @@ export const POSTS: BlogPost[] = [
       {
         heading: "For a wedding",
         paras: [
-          { text: "As a wedding present, map the couple's wedding date (or, if you know it, the night they got engaged). It's thoughtful, it's personal to them specifically, and it sidesteps the crowded registry. Frame it and it looks far more expensive than it is." },
+          { text: "As a wedding present, map the couple's wedding date (or, if you know it, the night they got engaged). It's thoughtful, it's personal to them specifically, and it sidesteps the crowded registry. Frame it and it looks far more expensive than it is.", links: [{ anchor: "map the couple's wedding date", href: "/wedding-star-map" }] },
         ],
       },
       {
